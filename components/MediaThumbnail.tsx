@@ -53,6 +53,9 @@ export default function MediaThumbnail({
         { width: size, height: size },
         pressed && styles.pressed,
       ]}
+      accessibilityRole="button"
+      accessibilityLabel={isVideo && !selectMode ? `Open video preview, ${asset.filename}` : asset.filename}
+      accessibilityState={selectMode ? { selected: isSelected } : undefined}
       testID={`media-thumbnail-${asset.id}`}
     >
       {!loadPreview ? (
@@ -84,7 +87,6 @@ export default function MediaThumbnail({
 
       {isVideo && (
         <View style={styles.videoBadge}>
-          <Ionicons name="play" size={10} color={Colors.white} />
           <Text style={styles.durationText}>
             {formatDuration(asset.duration)}
           </Text>

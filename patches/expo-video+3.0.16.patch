@@ -1,0 +1,164 @@
+diff --git a/node_modules/expo-video/ios/Utils/URL+MediaLibraryAssets.swift b/node_modules/expo-video/ios/Utils/URL+MediaLibraryAssets.swift
+index c30c7ca..ca8099f 100644
+--- a/node_modules/expo-video/ios/Utils/URL+MediaLibraryAssets.swift
++++ b/node_modules/expo-video/ios/Utils/URL+MediaLibraryAssets.swift
+@@ -1,26 +1,13 @@
+ import Photos
+ 
+ extension URL {
+-  /*
+-   * When the URL is of PHAsset type (ph://) this method returns a URL that has access permissions to show the Asset.
+-   * This is a bit of a hack, we have to use `requestAVAsset` to avoid permission exceptions, but `requestAVAsset` can not return a `VideoAsset`
+-   * which we have to use, and we can't easily turn the `AVURLAsset` returned into a `VideoAsset` as well.
+-   * Once we request an AVAsset for a PHAsset url, the URI of the asset returned by `requestAVAsset` has a valid sandbox key and can be used
+-   * in different AVAssets. Therefore we can use this method to get a valid URL and use it to create a `VideoAsset`. We never start
+-   * loading the `AVURLAsset` from `requestAVAsset` so the cost of creating a new asset should be negligible.
+-   */
+-  func toUrlWithPermissions() async throws -> URL? {
+-    if !isPHAssetUrl {
+-      return self
++  // Keep the Photos-authorized asset itself. Rebuilding an AVURLAsset from
++  // its URL can lose access and excludes edited videos returned as AVComposition.
++  func loadPhotosAsset() async throws -> AVAsset? {
++    guard isPHAssetUrl else {
++      return nil
+     }
+-
+-    let unlockedAsset = try await PHImageManager.default().requestAVAsset(forURL: self)
+-
+-    guard let accessibleUrl = (unlockedAsset as? AVURLAsset)?.url else {
+-      throw PlayerItemLoadException("Failed to request a usable AVAsset for \(self.absoluteString)")
+-    }
+-
+-    return accessibleUrl
++    return try await PHImageManager.default().requestAVAsset(forURL: self)
+   }
+ }
+ 
+@@ -58,8 +45,12 @@ private extension PHImageManager {
+ 
+         if let error = info?[PHImageErrorKey] as? Error {
+           continuation.resume(throwing: PlayerItemLoadException("Failed to request an AVAsset for \(urlString): \(error.localizedDescription)"))
++          return
++        }
++        guard let asset else {
++          continuation.resume(throwing: PlayerItemLoadException("Photos did not provide a playable asset"))
++          return
+         }
+-
+         continuation.resume(returning: asset)
+       }
+     }
+diff --git a/node_modules/expo-video/ios/VideoPlayer.swift b/node_modules/expo-video/ios/VideoPlayer.swift
+index 847500d..eb559cc 100644
+--- a/node_modules/expo-video/ios/VideoPlayer.swift
++++ b/node_modules/expo-video/ios/VideoPlayer.swift
+@@ -209,9 +209,9 @@ internal final class VideoPlayer: SharedRef<AVPlayer>, Hashable, VideoPlayerObse
+       throw PlayerItemLoadException("The provided uri \(url) is a local PHAsset URL. This kind of URL can only be loaded asynchrynously. Use `VideoPlayer.replaceAsync` in order to load this item")
+     }
+ 
+-    if let drm = videoSource.drm {
++    if let drm = videoSource.drm, let urlAsset = playerItem.urlAsset {
+       try drm.type.assertIsSupported()
+-      contentKeyManager.addContentKeyRequest(videoSource: videoSource, asset: playerItem.urlAsset)
++      contentKeyManager.addContentKeyRequest(videoSource: videoSource, asset: urlAsset)
+     }
+ 
+     playerItem.audioTimePitchAlgorithm = preservesPitch ? .spectral : .varispeed
+@@ -246,9 +246,9 @@ internal final class VideoPlayer: SharedRef<AVPlayer>, Hashable, VideoPlayerObse
+       return
+     }
+ 
+-    if let drm = videoSource.drm {
++    if let drm = videoSource.drm, let urlAsset = playerItem.urlAsset {
+       try drm.type.assertIsSupported()
+-      self.contentKeyManager.addContentKeyRequest(videoSource: videoSource, asset: playerItem.urlAsset)
++      self.contentKeyManager.addContentKeyRequest(videoSource: videoSource, asset: urlAsset)
+     }
+ 
+     playerItem.audioTimePitchAlgorithm = self.preservesPitch ? .spectral : .varispeed
+diff --git a/node_modules/expo-video/ios/VideoPlayerItem.swift b/node_modules/expo-video/ios/VideoPlayerItem.swift
+index 9653b08..f36d692 100644
+--- a/node_modules/expo-video/ios/VideoPlayerItem.swift
++++ b/node_modules/expo-video/ios/VideoPlayerItem.swift
+@@ -4,7 +4,7 @@ import ExpoModulesCore
+ import AVKit
+ 
+ class VideoPlayerItem: AVPlayerItem {
+-  let urlAsset: VideoAsset
++  let urlAsset: VideoAsset?
+   let videoSource: VideoSource
+   let isHls: Bool
+   var videoTracks: [VideoTrack] {
+@@ -24,19 +24,26 @@ class VideoPlayerItem: AVPlayerItem {
+ 
+     let asset = VideoAsset(url: url, videoSource: videoSource)
+     self.urlAsset = asset
+-    super.init(asset: urlAsset, automaticallyLoadedAssetKeys: nil)
++    super.init(asset: asset, automaticallyLoadedAssetKeys: nil)
+     self.createTracksLoadingTask()
+   }
+ 
+-  init?(videoSource: VideoSource, urlOverride: URL? = nil) async throws {
+-    guard let url = urlOverride ?? videoSource.uri else {
++  init?(videoSource: VideoSource, photosAsset: AVAsset?) async throws {
++    guard let url = videoSource.uri else {
+       return nil
+     }
+     self.videoSource = videoSource
+     self.isHls = videoSource.uri?.pathExtension == "m3u8" || videoSource.contentType == .hls
+ 
+-    let asset = VideoAsset(url: url, videoSource: videoSource)
+-    self.urlAsset = asset
++    let asset: AVAsset
++    if let photosAsset {
++      self.urlAsset = nil
++      asset = photosAsset
++    } else {
++      let urlAsset = VideoAsset(url: url, videoSource: videoSource)
++      self.urlAsset = urlAsset
++      asset = urlAsset
++    }
+     // We can ignore any exceptions thrown during the load. The asset will be assigned to the `VideoPlayer` anyways
+     // and cause it to go into .error state trigerring the `onStatusChange` event.
+     do {
+@@ -45,7 +52,7 @@ class VideoPlayerItem: AVPlayerItem {
+         // Catch block is intentionally left empty
+     }
+ 
+-    super.init(asset: urlAsset, automaticallyLoadedAssetKeys: nil)
++    super.init(asset: asset, automaticallyLoadedAssetKeys: nil)
+     self.createTracksLoadingTask()
+   }
+ 
+diff --git a/node_modules/expo-video/ios/VideoPlayerObserver.swift b/node_modules/expo-video/ios/VideoPlayerObserver.swift
+index da422f8..6377507 100644
+--- a/node_modules/expo-video/ios/VideoPlayerObserver.swift
++++ b/node_modules/expo-video/ios/VideoPlayerObserver.swift
+@@ -411,7 +411,7 @@ class VideoPlayerObserver: VideoSourceLoaderListener {
+ 
+     // The AVPlayerItem.error can't be modified, so we have a custom field for caching errors
+     if newStatus == .error {
+-      let playerItemError = (playerItem as? VideoPlayerItem)?.urlAsset.cachingError ?? playerItem.error ?? error
++      let playerItemError = (playerItem as? VideoPlayerItem)?.urlAsset?.cachingError ?? playerItem.error ?? error
+       error = PlayerItemLoadException(playerItemError?.localizedDescription)
+       status = .error
+     }
+diff --git a/node_modules/expo-video/ios/VideoSourceLoader.swift b/node_modules/expo-video/ios/VideoSourceLoader.swift
+index fede440..15bf268 100644
+--- a/node_modules/expo-video/ios/VideoSourceLoader.swift
++++ b/node_modules/expo-video/ios/VideoSourceLoader.swift
+@@ -72,8 +72,11 @@ internal class VideoSourceLoader {
+       return LoadingResult(value: nil, isCancelled: false)
+     }
+ 
+-    let safeUrl = try await url.toUrlWithPermissions()
+-    let playerItem = try await VideoPlayerItem(videoSource: videoSource, urlOverride: safeUrl)
++    let photosAsset = try await url.loadPhotosAsset()
++    if Task.isCancelled {
++      return LoadingResult(value: nil, isCancelled: true)
++    }
++    let playerItem = try await VideoPlayerItem(videoSource: videoSource, photosAsset: photosAsset)
+ 
+     if Task.isCancelled {
+       print("The loading task has been cancelled")

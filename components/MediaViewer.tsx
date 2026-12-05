@@ -15,7 +15,7 @@ import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import * as MediaLibrary from "expo-media-library";
+import { openGalleryVideo, type GalleryVideoState } from "@/lib/gallery-video";
 import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
 import { MediaAssetInfo, formatFileSize, formatDuration, CompressionPreset } from "@/lib/media";
@@ -129,7 +129,7 @@ export default function MediaViewer({ assets, initialIndex, onClose, onDelete, o
           })}
           onScroll={handleSwipePosition}
           scrollEventThrottle={16}
-          removeClippedSubviews
+          removeClippedSubviews={Platform.OS === "android"}
           maxToRenderPerBatch={3}
           windowSize={3}
         />
@@ -265,90 +265,87 @@ const MediaPage = React.memo(function MediaPage({ item, index, width, height, to
   );
 });
 
-function VideoPlayer({
-  asset,
-  width,
-  height,
-}: {
-  asset: MediaAssetInfo;
-  width: number;
-  height: number;
-}) {
-  const [videoUri, setVideoUri] = React.useState<string | null>(null);
-
-  React.useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const info = await MediaLibrary.getAssetInfoAsync(asset.id, {
-          shouldDownloadFromNetwork: true,
-        });
-        const assetInfo = info as any;
-        const uri = assetInfo.localUri || assetInfo.uri || asset.uri;
-        if (mounted) setVideoUri(uri);
-      } catch {
-        if (mounted) setVideoUri(asset.uri);
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, [asset.id, asset.uri]);
-
-  if (!videoUri) {
-    return (
-      <View style={styles.videoLoading}>
-        <ActivityIndicator size="large" color={Colors.primary} />
-      </View>
-    );
-  }
+function VideoPlayer({ asset, width, height }: { asset: MediaAssetInfo; width: number; height: number }) {
+  const [state, setState] = React.useState<GalleryVideoState | "preview">("preview");
+  const [attempt, setAttempt] = React.useState(0);
+  const startPlayback = () => {
+    setAttempt((current) => current + 1);
+    setState("loading");
+  };
 
   return (
-    <ActiveVideoPlayer
-      uri={videoUri}
-      width={width}
-      height={height}
-    />
+    <View style={{ width, height }}>
+      {(state === "loading" || state === "ready") && (
+        <ActiveVideoPlayer
+          key={attempt}
+          uri={asset.uri}
+          ready={state === "ready"}
+          onState={setState}
+        />
+      )}
+      {state !== "ready" && (
+        <>
+          <View style={styles.videoPosterFallback} pointerEvents="none">
+            <Ionicons name="videocam-outline" size={58} color={Colors.textMuted} />
+          </View>
+          <Image
+            source={asset.uri}
+            style={StyleSheet.absoluteFill}
+            contentFit="contain"
+            cachePolicy="disk"
+            allowDownscaling
+            enforceEarlyResizing
+            autoplay={false}
+            accessible={false}
+          />
+          <View style={[styles.videoOverlay, state !== "preview" && styles.videoOverlayDimmed]}>
+            {state === "preview" ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Play video"
+                onPress={startPlayback}
+                style={styles.videoPlayButton}
+                testID="play-video"
+              >
+                <Ionicons name="play" size={30} color={Colors.white} />
+              </Pressable>
+            ) : state === "loading" ? (
+              <>
+                <ActivityIndicator size="large" color={Colors.primary} />
+                <Text style={styles.videoStatusText} accessibilityLiveRegion="polite">
+                  {Platform.OS === "ios" ? "Opening video from Photos…" : "Opening video…"}
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text style={styles.videoStatusText} accessibilityLiveRegion="polite">
+                  This video couldn’t be opened. If it’s stored in iCloud, check your connection and try again.
+                </Text>
+                <Pressable accessibilityRole="button" onPress={startPlayback} style={styles.retryButton} testID="retry-video">
+                  <Text style={styles.retryLabel}>Try again</Text>
+                </Pressable>
+              </>
+            )}
+          </View>
+        </>
+      )}
+    </View>
   );
 }
 
-function ActiveVideoPlayer({
-  uri,
-  width,
-  height,
-}: {
+function ActiveVideoPlayer({ uri, ready, onState }: {
   uri: string;
-  width: number;
-  height: number;
+  ready: boolean;
+  onState: (state: GalleryVideoState) => void;
 }) {
-  const source = React.useMemo(() => ({ uri }), [uri]);
-  const player = useVideoPlayer(source);
-  const [failed, setFailed] = React.useState(player.status === "error");
-
-  React.useEffect(() => {
-    const update = (status: typeof player.status) => {
-      if (status === "error") setFailed(true);
-      if (status === "readyToPlay") player.play();
-    };
-    const subscription = player.addListener("statusChange", ({ status }) => update(status));
-    update(player.status);
-    return () => subscription.remove();
-  }, [player]);
-
-  if (failed) {
-    return (
-      <View style={styles.videoLoading}>
-        <Text style={styles.errorText}>This video couldn’t load. If it’s in iCloud, check your connection and reopen it.</Text>
-      </View>
-    );
-  }
-
+  const player = useVideoPlayer(null);
+  React.useEffect(() => openGalleryVideo(player, uri, onState), [player, uri, onState]);
   return (
     <VideoView
       player={player}
-      style={{ width, height }}
+      style={[StyleSheet.absoluteFill, !ready && styles.loadingVideo]}
       contentFit="contain"
-      nativeControls={true}
+      nativeControls={ready}
     />
   );
 }
@@ -368,21 +365,51 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  videoLoading: {
-    flex: 1,
+  videoPosterFallback: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: Colors.background,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  loadingVideo: { opacity: 0 },
+  videoOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    paddingHorizontal: 24,
     justifyContent: "center",
     alignItems: "center",
     gap: 12,
   },
-  playOverlayCenter: {
-    position: "absolute",
-    justifyContent: "center",
+  videoOverlayDimmed: { backgroundColor: "rgba(0,0,0,0.65)" },
+  videoPlayButton: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.75)",
+    backgroundColor: "rgba(0,0,0,0.7)",
     alignItems: "center",
+    justifyContent: "center",
+    paddingLeft: 3,
   },
+  videoStatusText: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 14,
+    color: Colors.white,
+    textAlign: "center",
+  },
+  retryButton: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    backgroundColor: Colors.surfaceLight,
+    borderRadius: 12,
+  },
+  retryLabel: { color: Colors.text, fontFamily: "Inter_600SemiBold" },
   errorText: {
     fontFamily: "Inter_500Medium",
     fontSize: 14,
     color: Colors.textSecondary,
+    textAlign: "center",
   },
   bottomBar: {
     position: "absolute",
