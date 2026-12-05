@@ -13,17 +13,17 @@ interface MediaThumbnailProps {
   onPress: (asset: MediaAssetInfo) => void;
   onLongPress: (asset: MediaAssetInfo) => void;
   size: number;
-  loadPreview?: boolean;
+  reduceMotion: boolean;
 }
 
-export default function MediaThumbnail({
+function MediaThumbnail({
   asset,
   isSelected,
   selectMode,
   onPress,
   onLongPress,
   size,
-  loadPreview = true,
+  reduceMotion,
 }: MediaThumbnailProps) {
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const handlePress = useCallback(() => {
@@ -47,7 +47,7 @@ export default function MediaThumbnail({
   return (
     <Pressable
       onPress={handlePress}
-      onLongPress={handleLongPress}
+      onLongPress={selectMode ? undefined : handleLongPress}
       style={({ pressed }) => [
         styles.container,
         { width: size, height: size },
@@ -58,32 +58,28 @@ export default function MediaThumbnail({
       accessibilityState={selectMode ? { selected: isSelected } : undefined}
       testID={`media-thumbnail-${asset.id}`}
     >
-      {!loadPreview ? (
-        <View style={styles.thumbnailPlaceholder} pointerEvents="none">
-          <Ionicons name={isVideo ? "videocam-outline" : "image-outline"} size={20} color={Colors.textMuted} />
+      <View style={styles.thumbnailPlaceholder} pointerEvents="none" accessible={false}>
+        <View style={styles.placeholderIcon}>
+          <Ionicons name={isVideo ? "videocam-outline" : "image-outline"} size={19} color={Colors.textSecondary} />
         </View>
-      ) : failedUri === asset.uri || !asset.uri ? (
-        <View style={styles.previewUnavailable}>
-          <Ionicons name={isVideo ? "videocam-outline" : "image-outline"} size={24} color={Colors.textMuted} />
+        {(failedUri === asset.uri || !asset.uri) && (
           <Text style={styles.previewUnavailableText}>Preview unavailable</Text>
-        </View>
-      ) : (
-        <>
-          <View style={styles.thumbnailPlaceholder} pointerEvents="none">
-            <Ionicons name={isVideo ? "videocam-outline" : "image-outline"} size={20} color={Colors.textMuted} />
-          </View>
+        )}
+      </View>
+      {asset.uri && failedUri !== asset.uri ? (
         <Image
           source={asset.uri}
           style={styles.image}
           contentFit="cover"
+          autoplay={false}
           cachePolicy="disk"
           allowDownscaling
           enforceEarlyResizing
           recyclingKey={asset.id}
+          transition={reduceMotion ? 0 : 160}
           onError={() => setFailedUri(asset.uri)}
         />
-        </>
-      )}
+      ) : null}
 
       {isVideo && (
         <View style={styles.videoBadge}>
@@ -119,9 +115,18 @@ export default function MediaThumbnail({
   );
 }
 
+export default React.memo(MediaThumbnail);
+
 const styles = StyleSheet.create({
-  thumbnailPlaceholder: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center" },
-  previewUnavailable: { flex: 1, justifyContent: "center", alignItems: "center", padding: 4 },
+  thumbnailPlaceholder: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", gap: 5 },
+  placeholderIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Colors.surfaceLight,
+  },
   previewUnavailableText: { color: Colors.textMuted, fontSize: 10, textAlign: "center" },
   container: {
     margin: 1,
@@ -133,8 +138,8 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   image: {
-    width: "100%",
-    height: "100%",
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "transparent",
   },
   videoBadge: {
     position: "absolute",

@@ -108,12 +108,13 @@ export async function fetchMediaPage(
   filter: MediaFilter,
   after?: string,
   pageSize: number = 100,
+  oldestFirst = false,
 ): Promise<{ assets: MediaLibrary.Asset[]; endCursor: string; hasNextPage: boolean; totalCount: number }> {
   const result = await MediaLibrary.getAssetsAsync({
     first: pageSize,
     after,
     mediaType: getMediaTypeFilter(filter),
-    sortBy: [MediaLibrary.SortBy.modificationTime],
+    sortBy: [[MediaLibrary.SortBy.modificationTime, oldestFirst]],
   });
 
   return {
