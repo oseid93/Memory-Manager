@@ -206,8 +206,8 @@ function RecentlyDeletedBanner({
   const title = `${itemLabel} moved to Recently Deleted`;
   const body =
     Platform.OS === "android"
-      ? "Storage won't free up until you also empty Trash in your Photos app."
-      : "iPhone won't free up storage until you also clear Recently Deleted in Photos.";
+      ? "One quick last step: your phone holds onto this space until you empty Trash in Photos."
+      : "One quick last step: iPhone holds onto this space until you empty Recently Deleted in Photos.";
 
   return (
     <View
@@ -254,8 +254,8 @@ function RecentlyDeletedBanner({
         <View style={styles.footerRow}>
           <Text style={styles.hintText}>
             {Platform.OS === "android"
-              ? "Photos → Trash"
-              : "Photos → Utilities → Recently Deleted"}
+              ? "Find it under Photos → Trash"
+              : "Find it under Utilities → Recently Deleted"}
           </Text>
           <Pressable
             onPress={handleOpenPhotos}
