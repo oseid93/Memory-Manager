@@ -255,7 +255,7 @@ function RecentlyDeletedBanner({
           <Text style={styles.hintText}>
             {Platform.OS === "android"
               ? "Find it under Photos → Trash"
-              : "Find it under Utilities → Recently Deleted"}
+              : "Find it under Photos → Utilities → Recently Deleted"}
           </Text>
           <Pressable
             onPress={handleOpenPhotos}
