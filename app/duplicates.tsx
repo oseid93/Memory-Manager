@@ -31,6 +31,7 @@ import {
 } from "@/lib/imageHash";
 import DuplicateGroupCard from "@/components/DuplicateGroupCard";
 import MediaViewer from "@/components/MediaViewer";
+import { useRecentlyDeletedNotice } from "@/components/RecentlyDeletedBanner";
 import { trackEvent } from "@/lib/analytics";
 
 // Native pre-processing can decode a full image before shrinking it for hashing.
@@ -42,6 +43,7 @@ const MAX_FINGERPRINT_PIXELS = 20_000_000;
 export default function DuplicatesScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { showRecentlyDeletedNotice } = useRecentlyDeletedNotice();
   const [permission] = MediaLibrary.usePermissions();
   const accessPrivileges = (permission as any)?.accessPrivileges;
 
@@ -376,13 +378,14 @@ export default function DuplicatesScreen() {
         if (Platform.OS !== "web") {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         }
+        showRecentlyDeletedNotice(1);
       } else {
         trackEvent("duplicate_delete_completed", { mode: "viewer", item_count: 1, outcome: "failure" });
         Alert.alert("Error", "The photo could not be deleted.");
       }
       setDeleting(false);
     },
-    [groups, viewer]
+    [groups, viewer, showRecentlyDeletedNotice]
   );
 
   const handleDeleteOthersInGroup = useCallback(
@@ -428,6 +431,7 @@ export default function DuplicatesScreen() {
                 if (Platform.OS !== "web") {
                   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                 }
+                showRecentlyDeletedNotice(idsToDelete.length);
               } else {
                 trackEvent("duplicate_delete_completed", {
                   mode: "group_duplicates",
@@ -442,7 +446,7 @@ export default function DuplicatesScreen() {
         ]
       );
     },
-    []
+    [showRecentlyDeletedNotice]
   );
 
   const handleDeleteAllInGroup = useCallback(
@@ -483,6 +487,7 @@ export default function DuplicatesScreen() {
                 if (Platform.OS !== "web") {
                   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                 }
+                showRecentlyDeletedNotice(idsToDelete.length);
               } else {
                 trackEvent("duplicate_delete_completed", {
                   mode: "group_all",
@@ -497,7 +502,7 @@ export default function DuplicatesScreen() {
         ]
       );
     },
-    []
+    [showRecentlyDeletedNotice]
   );
 
   const handleDeleteAllSelected = useCallback(() => {
@@ -546,6 +551,7 @@ export default function DuplicatesScreen() {
               if (Platform.OS !== "web") {
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
               }
+              showRecentlyDeletedNotice(ids.length);
             } else {
               trackEvent("duplicate_delete_completed", {
                 mode: "selected",
@@ -559,7 +565,7 @@ export default function DuplicatesScreen() {
         },
       ]
     );
-  }, [selectedToDelete, selectedSize, groups, keepOverrides]);
+  }, [selectedToDelete, selectedSize, groups, keepOverrides, showRecentlyDeletedNotice]);
 
   if (!permission?.granted) {
     return (

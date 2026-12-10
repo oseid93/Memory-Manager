@@ -15,7 +15,12 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.phonememory.app"
+      "bundleIdentifier": "com.phonememory.app",
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": [
+          "photos-redirect"
+        ]
+      }
     },
     "android": {
       "package": "com.phonememory.app",

@@ -42,6 +42,7 @@ import MediaViewer from "@/components/MediaViewer";
 import PermissionScreen from "@/components/PermissionScreen";
 import CompressSheet from "@/components/CompressSheet";
 import FeedbackModal from "@/components/FeedbackModal";
+import { useRecentlyDeletedNotice } from "@/components/RecentlyDeletedBanner";
 import { trackEvent } from "@/lib/analytics";
 import { nextGalleryPage, readGalleryCounts } from "@/lib/gallery-pagination";
 import { appendGalleryPage, galleryRowLayout } from "@/lib/gallery-layout";
@@ -123,6 +124,7 @@ function NativeGalleryScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const topInset = insets.top;
+  const { showRecentlyDeletedNotice } = useRecentlyDeletedNotice();
 
   const [permission, requestPermission] = MediaLibrary.usePermissions();
   const [assets, setAssets] = useState<MediaAssetInfo[]>([]);
@@ -406,6 +408,7 @@ function NativeGalleryScreen() {
                   Haptics.NotificationFeedbackType.Success
                 );
               }
+              showRecentlyDeletedNotice(ids.length);
             } else {
               trackEvent("media_delete_completed", {
                 item_count: ids.length,
@@ -424,7 +427,7 @@ function NativeGalleryScreen() {
         },
       ]
     );
-  }, [selectedIds, selectedSize]);
+  }, [selectedIds, selectedSize, showRecentlyDeletedNotice]);
 
   const handleFilterChange = useCallback(
     (newFilter: MediaFilter) => {
@@ -914,6 +917,7 @@ function NativeGalleryScreen() {
                 if (Platform.OS !== "web") {
                   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                 }
+                showRecentlyDeletedNotice(1);
               } else {
                 Alert.alert("Error", "Could not delete this file. It may have already been removed.");
               }
