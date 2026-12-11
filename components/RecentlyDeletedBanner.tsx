@@ -9,19 +9,21 @@ import React, {
 } from "react";
 import {
   Alert,
-  Animated,
   Linking,
-  PanResponder,
+  Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
+
+const SUPPRESSED_STORAGE_KEY = "delete_app:recently_deleted_notice_suppressed";
 
 interface NoticeState {
   id: number;
@@ -41,9 +43,6 @@ export function useRecentlyDeletedNotice() {
   return useContext(RecentlyDeletedNoticeContext);
 }
 
-const AUTO_DISMISS_MS = 9000;
-const HIDDEN_OFFSET = -220;
-
 export function RecentlyDeletedNoticeProvider({
   children,
 }: {
@@ -51,14 +50,35 @@ export function RecentlyDeletedNoticeProvider({
 }) {
   const [notice, setNotice] = useState<NoticeState | null>(null);
   const nextIdRef = useRef(1);
+  const suppressedRef = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(SUPPRESSED_STORAGE_KEY)
+      .then((value) => {
+        if (active && value === "true") {
+          suppressedRef.current = true;
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const showRecentlyDeletedNotice = useCallback((count: number) => {
-    if (count <= 0) return;
+    if (count <= 0 || suppressedRef.current) return;
     setNotice({ id: nextIdRef.current++, count });
   }, []);
 
   const dismissNotice = useCallback(() => {
     setNotice(null);
+  }, []);
+
+  const suppressForever = useCallback(() => {
+    suppressedRef.current = true;
+    setNotice(null);
+    AsyncStorage.setItem(SUPPRESSED_STORAGE_KEY, "true").catch(() => {});
   }, []);
 
   const value = useMemo(
@@ -69,112 +89,29 @@ export function RecentlyDeletedNoticeProvider({
   return (
     <RecentlyDeletedNoticeContext.Provider value={value}>
       {children}
-      <RecentlyDeletedBanner notice={notice} onDismiss={dismissNotice} />
+      <RecentlyDeletedModal
+        notice={notice}
+        onDismiss={dismissNotice}
+        onDontShowAgain={suppressForever}
+      />
     </RecentlyDeletedNoticeContext.Provider>
   );
 }
 
-function RecentlyDeletedBanner({
+function RecentlyDeletedModal({
   notice,
   onDismiss,
+  onDontShowAgain,
 }: {
   notice: NoticeState | null;
   onDismiss: () => void;
+  onDontShowAgain: () => void;
 }) {
-  const insets = useSafeAreaInsets();
-  const translateY = useRef(new Animated.Value(HIDDEN_OFFSET)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
-  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isDismissingRef = useRef(false);
-
-  const clearTimer = useCallback(() => {
-    if (dismissTimerRef.current) {
-      clearTimeout(dismissTimerRef.current);
-      dismissTimerRef.current = null;
-    }
-  }, []);
-
-  const animateOut = useCallback(() => {
-    if (isDismissingRef.current) return;
-    isDismissingRef.current = true;
-    clearTimer();
-    Animated.parallel([
-      Animated.timing(translateY, {
-        toValue: HIDDEN_OFFSET,
-        duration: 220,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 180,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      isDismissingRef.current = false;
-      onDismiss();
-    });
-  }, [clearTimer, onDismiss, opacity, translateY]);
-
-  useEffect(() => {
-    if (!notice) return;
-
-    isDismissingRef.current = false;
-    clearTimer();
-    translateY.setValue(HIDDEN_OFFSET);
-    opacity.setValue(0);
-
-    Animated.parallel([
-      Animated.spring(translateY, {
-        toValue: 0,
-        useNativeDriver: true,
-        tension: 65,
-        friction: 11,
-      }),
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 200,
-        useNativeDriver: true,
-      }),
-    ]).start();
-
-    dismissTimerRef.current = setTimeout(() => {
-      animateOut();
-    }, AUTO_DISMISS_MS);
-
-    return clearTimer;
-  }, [notice, animateOut, clearTimer, opacity, translateY]);
-
-  const panResponder = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, gesture) =>
-          gesture.dy < -6 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
-        onPanResponderMove: (_, gesture) => {
-          if (gesture.dy < 0) {
-            translateY.setValue(gesture.dy);
-          }
-        },
-        onPanResponderRelease: (_, gesture) => {
-          if (gesture.dy < -36 || gesture.vy < -0.5) {
-            animateOut();
-          } else {
-            Animated.spring(translateY, {
-              toValue: 0,
-              useNativeDriver: true,
-              tension: 70,
-              friction: 11,
-            }).start();
-          }
-        },
-      }),
-    [animateOut, translateY]
-  );
-
   const handleOpenPhotos = useCallback(async () => {
     if (Platform.OS !== "web") {
       Haptics.selectionAsync();
     }
-    animateOut();
+    onDismiss();
 
     if (Platform.OS === "ios") {
       try {
@@ -198,205 +135,238 @@ function RecentlyDeletedBanner({
         );
       }
     }
-  }, [animateOut]);
+  }, [onDismiss]);
 
-  if (!notice) return null;
+  const handleDontShowAgain = useCallback(() => {
+    if (Platform.OS !== "web") {
+      Haptics.selectionAsync();
+    }
+    onDontShowAgain();
+  }, [onDontShowAgain]);
 
-  const itemLabel = notice.count === 1 ? "1 item" : `${notice.count} items`;
+  const count = notice?.count ?? 0;
+  const itemLabel = count === 1 ? "1 item" : `${count} items`;
   const title = `${itemLabel} moved to Recently Deleted`;
   const body =
     Platform.OS === "android"
       ? "One quick last step: your phone holds onto this space until you empty Trash in Photos."
       : "One quick last step: iPhone holds onto this space until you empty Recently Deleted in Photos.";
+  const pathHint =
+    Platform.OS === "android"
+      ? "Find it under Photos → Trash"
+      : "Find it under Photos → Utilities → Recently Deleted";
 
   return (
-    <View
-      pointerEvents="box-none"
-      style={[styles.wrapper, { paddingTop: Math.max(insets.top, 12) + 6 }]}
+    <Modal
+      visible={notice !== null}
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      onRequestClose={onDismiss}
     >
-      <Animated.View
-        {...panResponder.panHandlers}
-        accessibilityRole="alert"
-        accessibilityLiveRegion="polite"
-        style={[
-          styles.banner,
-          {
-            opacity,
-            transform: [{ translateY }],
-          },
-        ]}
-        testID="recently-deleted-banner"
-      >
-        <View style={styles.topRow}>
-          <View style={styles.iconBadge}>
-            <Ionicons name="trash-outline" size={18} color={Colors.white} />
-          </View>
-          <View style={styles.copy}>
-            <View style={styles.titleRow}>
-              <Text style={styles.appTag}>DELETE</Text>
-              <Text style={styles.timeTag}>now</Text>
-            </View>
-            <Text style={styles.title}>{title}</Text>
-            <Text style={styles.body}>{body}</Text>
-          </View>
+      <View style={styles.overlay}>
+        <Pressable
+          style={styles.backdrop}
+          onPress={onDismiss}
+          accessibilityLabel="Close popup"
+        />
+        <View
+          style={styles.card}
+          accessibilityViewIsModal
+          testID="recently-deleted-banner"
+        >
           <Pressable
-            onPress={animateOut}
+            onPress={onDismiss}
             hitSlop={10}
             style={styles.closeButton}
             accessibilityRole="button"
-            accessibilityLabel="Dismiss notification"
+            accessibilityLabel="Close"
             testID="dismiss-recently-deleted-banner"
           >
-            <Ionicons name="close" size={16} color="#52637F" />
+            <Ionicons name="close" size={20} color="#52637F" />
           </Pressable>
-        </View>
 
-        <View style={styles.footerRow}>
-          <Text style={styles.hintText}>
-            {Platform.OS === "android"
-              ? "Find it under Photos → Trash"
-              : "Find it under Photos → Utilities → Recently Deleted"}
-          </Text>
-          <Pressable
-            onPress={handleOpenPhotos}
-            style={({ pressed }) => [
-              styles.openButton,
-              pressed && styles.openButtonPressed,
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel="Open Photos app"
-            testID="open-photos-from-banner"
+          <ScrollView
+            bounces={false}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
           >
-            <Text style={styles.openButtonText}>Open Photos</Text>
-            <Ionicons name="open-outline" size={14} color={Colors.white} />
-          </Pressable>
+            <View style={styles.iconContainer}>
+              <Ionicons
+                name="trash-outline"
+                size={28}
+                color={Colors.primaryDark}
+              />
+            </View>
+
+            <Text style={styles.title}>{title}</Text>
+            <Text style={styles.body}>{body}</Text>
+
+            <View style={styles.pathPill}>
+              <Ionicons
+                name="folder-open-outline"
+                size={15}
+                color="#52637F"
+              />
+              <Text style={styles.pathText}>{pathHint}</Text>
+            </View>
+
+            <Pressable
+              onPress={handleOpenPhotos}
+              style={({ pressed }) => [
+                styles.primaryButton,
+                pressed && styles.primaryButtonPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Open Photos app"
+              testID="open-photos-from-banner"
+            >
+              <Text style={styles.primaryButtonText}>Open Photos</Text>
+              <Ionicons name="open-outline" size={17} color={Colors.white} />
+            </Pressable>
+
+            <Pressable
+              onPress={handleDontShowAgain}
+              style={({ pressed }) => [
+                styles.secondaryButton,
+                pressed && styles.secondaryButtonPressed,
+              ]}
+              accessibilityRole="button"
+              accessibilityLabel="Don't show me this again"
+              testID="dont-show-recently-deleted-again"
+            >
+              <Text style={styles.secondaryButtonText}>
+                Don't show me this again
+              </Text>
+            </Pressable>
+          </ScrollView>
         </View>
-        <View style={styles.grabber} />
-      </Animated.View>
-    </View>
+      </View>
+    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    paddingHorizontal: 12,
-    zIndex: 1000,
-    elevation: 30,
-  },
-  banner: {
-    backgroundColor: "rgba(255, 255, 255, 0.98)",
-    borderRadius: 22,
-    paddingTop: 12,
-    paddingHorizontal: 14,
-    paddingBottom: 8,
-    borderWidth: 1,
-    borderColor: "#DCE4EE",
-    shadowColor: "#07101F",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.28,
-    shadowRadius: 20,
-    elevation: 16,
-  },
-  topRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 10,
-  },
-  iconBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
-    backgroundColor: "#6C3BFF",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 2,
-  },
-  copy: {
+  overlay: {
     flex: 1,
-    minWidth: 0,
-  },
-  titleRow: {
-    flexDirection: "row",
+    justifyContent: "center",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 2,
+    paddingHorizontal: 24,
   },
-  appTag: {
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 10,
-    letterSpacing: 0.6,
-    color: "#6A7A95",
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11, 20, 38, 0.65)",
   },
-  timeTag: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 11,
-    color: "#8B9DC3",
-  },
-  title: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 14,
-    color: Colors.background,
-    lineHeight: 19,
-  },
-  body: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 13,
-    color: "#43536E",
-    lineHeight: 18,
-    marginTop: 2,
+  card: {
+    width: "100%",
+    maxWidth: 360,
+    maxHeight: "85%",
+    backgroundColor: Colors.white,
+    borderRadius: 24,
+    paddingTop: 18,
+    paddingHorizontal: 22,
+    paddingBottom: 20,
+    shadowColor: "#07101F",
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.3,
+    shadowRadius: 24,
+    elevation: 20,
   },
   closeButton: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    position: "absolute",
+    top: 14,
+    right: 14,
+    zIndex: 2,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: "#EDF2F7",
     alignItems: "center",
     justifyContent: "center",
   },
-  footerRow: {
-    flexDirection: "row",
+  scrollContent: {
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    marginTop: 10,
-    paddingTop: 9,
-    borderTopWidth: 1,
-    borderTopColor: "#EDF2F7",
+    paddingTop: 14,
   },
-  hintText: {
-    flex: 1,
-    minWidth: 0,
-    fontFamily: "Inter_500Medium",
-    fontSize: 11,
-    color: "#6A7A95",
-  },
-  openButton: {
-    flexDirection: "row",
+  iconContainer: {
+    width: 60,
+    height: 60,
+    borderRadius: 18,
+    backgroundColor: "rgba(0, 201, 167, 0.14)",
     alignItems: "center",
-    gap: 5,
-    backgroundColor: Colors.primaryDark,
+    justifyContent: "center",
+    marginBottom: 16,
+  },
+  title: {
+    fontFamily: "Inter_700Bold",
+    fontSize: 19,
+    lineHeight: 25,
+    color: Colors.background,
+    textAlign: "center",
+    marginBottom: 8,
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 999,
   },
-  openButtonPressed: {
-    opacity: 0.85,
+  body: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 14,
+    lineHeight: 21,
+    color: "#52637F",
+    textAlign: "center",
+    marginBottom: 16,
   },
-  openButtonText: {
-    fontFamily: "Inter_600SemiBold",
+  pathPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: "#F3F6FA",
+    borderWidth: 1,
+    borderColor: "#E2E9F2",
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginBottom: 20,
+    width: "100%",
+  },
+  pathText: {
+    flexShrink: 1,
+    fontFamily: "Inter_500Medium",
     fontSize: 12,
+    lineHeight: 17,
+    color: "#43536E",
+    textAlign: "center",
+  },
+  primaryButton: {
+    width: "100%",
+    minHeight: 50,
+    borderRadius: 14,
+    backgroundColor: Colors.primaryDark,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  primaryButtonPressed: {
+    opacity: 0.88,
+  },
+  primaryButtonText: {
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 15,
     color: Colors.white,
   },
-  grabber: {
-    width: 34,
-    height: 4,
-    borderRadius: 999,
-    backgroundColor: "#D6DFEA",
-    alignSelf: "center",
-    marginTop: 8,
+  secondaryButton: {
+    marginTop: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+  },
+  secondaryButtonPressed: {
+    opacity: 0.65,
+  },
+  secondaryButtonText: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 13,
+    color: "#6A7A95",
+    textAlign: "center",
   },
 });
