@@ -146,22 +146,10 @@ function setupRequestLogging(app2) {
   app2.use((req, res, next) => {
     const start = Date.now();
     const path2 = req.path;
-    let capturedJsonResponse = void 0;
-    const originalResJson = res.json;
-    res.json = function(bodyJson, ...args) {
-      capturedJsonResponse = bodyJson;
-      return originalResJson.apply(res, [bodyJson, ...args]);
-    };
     res.on("finish", () => {
       if (!path2.startsWith("/api")) return;
       const duration = Date.now() - start;
-      let logLine = `${req.method} ${path2} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "\u2026";
-      }
+      const logLine = `${req.method} ${path2} ${res.statusCode} in ${duration}ms`.slice(0, 160);
       log(logLine);
     });
     next();
@@ -250,8 +238,8 @@ function setupErrorHandler(app2) {
   app2.use((err, _req, res, next) => {
     const error = err;
     const status = error.status || error.statusCode || 500;
-    const message = error.message || "Internal Server Error";
-    console.error("Internal Server Error:", err);
+    const message = status >= 500 ? "Internal Server Error" : error.message || "Request could not be completed";
+    if (status >= 500) console.error("Server request failed", { status });
     if (res.headersSent) {
       return next(err);
     }
