@@ -1,5 +1,5 @@
 import React from "react";
-import { View, StyleSheet, Text, Pressable, Platform, Animated, PanResponder, Modal } from "react-native";
+import { View, StyleSheet, Text, Pressable, Platform, Animated, PanResponder } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
@@ -23,8 +23,8 @@ interface GalleryControlsDrawerProps {
   onSortChange: (sort: SortOption) => void;
 }
 
-export const COLLAPSED_DRAWER_HEIGHT = 104;
-export const EXPANDED_DRAWER_HEIGHT = 250;
+export const COLLAPSED_DRAWER_HEIGHT = 52;
+export const EXPANDED_DRAWER_HEIGHT = 350;
 
 export default function GalleryControlsDrawer({
   expanded,
@@ -41,15 +41,7 @@ export default function GalleryControlsDrawer({
   onFilterChange,
   onSortChange,
 }: GalleryControlsDrawerProps) {
-  const filterLabel = activeFilter === "all" ? "All media" : activeFilter === "photo" ? "Photos" : "Videos";
-  const sortLabel = activeSort.charAt(0).toUpperCase() + activeSort.slice(1);
-  const [filterSheetVisible, setFilterSheetVisible] = React.useState(false);
   const [drawerHeight, setDrawerHeight] = React.useState(EXPANDED_DRAWER_HEIGHT);
-  const filterOptions: { key: MediaFilter; label: string; icon: keyof typeof Ionicons.glyphMap; count: number | null }[] = [
-    { key: "all", label: "All media", icon: "grid-outline", count: totalItems },
-    { key: "photo", label: "Photos", icon: "image-outline", count: photoCount },
-    { key: "video", label: "Videos", icon: "videocam-outline", count: videoCount },
-  ];
   const collapsedOffset = Math.max(0, drawerHeight - COLLAPSED_DRAWER_HEIGHT);
   const translateY = React.useRef(new Animated.Value(expanded ? 0 : collapsedOffset)).current;
   const dragStart = React.useRef(expanded ? 0 : collapsedOffset);
@@ -112,35 +104,24 @@ export default function GalleryControlsDrawer({
     <Animated.View
       onLayout={({ nativeEvent }) => {
         const nextHeight = Math.ceil(nativeEvent.layout.height);
-        setDrawerHeight((current) => current === nextHeight ? current : nextHeight);
+        setDrawerHeight((current) => (current === nextHeight ? current : nextHeight));
       }}
       style={[
         styles.shell,
         { paddingBottom: Math.max(bottomInset, 12), transform: [{ translateY }] },
       ]}
     >
-      <View style={styles.quickActions}>
-        <Pressable
-          style={styles.quickActionButton}
-          onPress={onOpenFeedback}
-          accessibilityRole="button"
-          accessibilityLabel="Send feedback or report an issue"
-          hitSlop={6}
-          testID="open-feedback"
-        >
-          <Ionicons name="chatbubble-ellipses-outline" size={18} color={Colors.primaryDark} />
-        </Pressable>
-        <Pressable
-          style={[styles.quickActionButton, activeFilter !== "all" && styles.quickActionButtonActive]}
-          onPress={() => setFilterSheetVisible(true)}
-          accessibilityRole="button"
-          accessibilityLabel={`Open media filters. Current filter: ${filterLabel}`}
-          hitSlop={6}
-          testID="open-filter-sheet"
-        >
-          <Ionicons name="funnel-outline" size={18} color={Colors.primaryDark} />
-        </Pressable>
-      </View>
+      <Pressable
+        style={styles.feedbackButton}
+        onPress={onOpenFeedback}
+        accessibilityRole="button"
+        accessibilityLabel="Send feedback or report an issue"
+        hitSlop={6}
+        testID="open-feedback"
+      >
+        <Ionicons name="chatbubble-ellipses-outline" size={18} color={Colors.primaryDark} />
+      </Pressable>
+
       <Pressable
         onPress={() => {
           if (didDrag.current) {
@@ -154,96 +135,33 @@ export default function GalleryControlsDrawer({
         {...panResponder.panHandlers}
         testID="gallery-controls-toggle"
         accessibilityRole="button"
-        accessibilityLabel={expanded ? "Collapse gallery controls" : "Expand gallery controls"}
+        accessibilityLabel={expanded ? "Collapse filter tray" : "Expand filter tray"}
       >
         <View style={styles.handle} />
         <View style={styles.headerRow}>
-          <View style={styles.headerIcon}>
-            <Ionicons name="options-outline" size={18} color={Colors.primary} />
-          </View>
-          <View style={styles.headerCopy}>
-            <Text style={styles.headerTitle}>Viewing {filterLabel}</Text>
-            <Text style={styles.headerDetail}>
-              Sorted by {sortLabel}
-            </Text>
-          </View>
+          <Text style={styles.headerTitle}>Filter</Text>
           <View style={styles.chevron}>
-            <Ionicons name={expanded ? "chevron-down" : "chevron-up"} size={18} color={Colors.primary} />
+            <Ionicons
+              name={expanded ? "chevron-down" : "chevron-up"}
+              size={18}
+              color={Colors.primary}
+            />
           </View>
         </View>
       </Pressable>
 
       <View style={styles.content}>
         <StorageSummary
+          totalItems={totalItems}
           loadedItems={loadedItems}
           totalSize={totalSize}
+          photoCount={photoCount}
+          videoCount={videoCount}
+          activeFilter={activeFilter}
+          onFilterChange={onFilterChange}
         />
         <SortBar activeSort={activeSort} onSortChange={onSortChange} />
       </View>
-      <Modal
-        visible={filterSheetVisible}
-        transparent
-        animationType="fade"
-        statusBarTranslucent
-        onRequestClose={() => setFilterSheetVisible(false)}
-      >
-        <View style={styles.filterOverlay}>
-          <Pressable
-            style={styles.filterBackdrop}
-            onPress={() => setFilterSheetVisible(false)}
-            accessibilityLabel="Close media filters"
-          />
-          <View style={styles.filterSheet} accessibilityViewIsModal>
-            <View style={styles.filterSheetHeader}>
-              <View>
-                <Text style={styles.filterSheetTitle}>Filter media</Text>
-                <Text style={styles.filterSheetSubtitle}>Choose what to show in your gallery</Text>
-              </View>
-              <Pressable
-                onPress={() => setFilterSheetVisible(false)}
-                style={styles.filterCloseButton}
-                accessibilityRole="button"
-                accessibilityLabel="Close filters"
-                hitSlop={8}
-              >
-                <Ionicons name="close" size={20} color={Colors.background} />
-              </Pressable>
-            </View>
-            {filterOptions.map((option) => {
-              const selected = activeFilter === option.key;
-              return (
-                <Pressable
-                  key={option.key}
-                  style={[styles.filterOption, selected && styles.filterOptionSelected]}
-                  onPress={() => {
-                    if (Platform.OS !== "web") Haptics.selectionAsync();
-                    onFilterChange(option.key);
-                    setFilterSheetVisible(false);
-                  }}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  testID={`filter-${option.key}`}
-                >
-                  <View style={[styles.filterOptionIcon, selected && styles.filterOptionIconSelected]}>
-                    <Ionicons
-                      name={option.icon}
-                      size={18}
-                      color={selected ? Colors.white : Colors.primaryDark}
-                    />
-                  </View>
-                  <Text style={[styles.filterOptionLabel, selected && styles.filterOptionLabelSelected]}>
-                    {option.label}
-                  </Text>
-                  <Text style={[styles.filterOptionCount, selected && styles.filterOptionLabelSelected]}>
-                    {option.count?.toLocaleString() ?? "—"}
-                  </Text>
-                  {selected && <Ionicons name="checkmark-circle" size={20} color={Colors.primaryDark} />}
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-      </Modal>
     </Animated.View>
   );
 }
@@ -256,8 +174,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     zIndex: 20,
     backgroundColor: Colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     borderTopWidth: 1,
     borderColor: Colors.border,
     shadowColor: "#07101F",
@@ -266,14 +184,10 @@ const styles = StyleSheet.create({
     shadowRadius: 18,
     elevation: 20,
   },
-  quickActions: {
+  feedbackButton: {
     position: "absolute",
     right: 18,
-    top: -92,
-    gap: 8,
-    zIndex: 2,
-  },
-  quickActionButton: {
+    top: -46,
     width: 38,
     height: 38,
     borderRadius: 19,
@@ -288,141 +202,43 @@ const styles = StyleSheet.create({
     shadowRadius: 7,
     elevation: 8,
   },
-  quickActionButtonActive: {
-    backgroundColor: "rgba(0, 201, 167, 0.16)",
-    borderColor: Colors.primary,
-  },
   drawerHeader: {
+    minHeight: COLLAPSED_DRAWER_HEIGHT,
     paddingHorizontal: 18,
-    paddingTop: 8,
-    paddingBottom: 10,
+    paddingTop: 6,
+    paddingBottom: 8,
+    justifyContent: "center",
   },
   handle: {
-    width: 38,
-    height: 4,
+    width: 34,
+    height: 3.5,
     borderRadius: 999,
     backgroundColor: Colors.surfaceHighlight,
     alignSelf: "center",
-    marginBottom: 9,
+    marginBottom: 4,
   },
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
-  },
-  headerIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
-    alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(0, 201, 167, 0.12)",
-  },
-  headerCopy: {
-    flex: 1,
-    marginLeft: 10,
+    minHeight: 28,
   },
   headerTitle: {
     fontFamily: "Inter_600SemiBold",
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.background,
   },
-  headerDetail: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 11,
-    color: "#52637F",
-    marginTop: 1,
-  },
   chevron: {
-    width: 32,
-    height: 32,
+    position: "absolute",
+    right: 0,
+    width: 28,
+    height: 28,
     alignItems: "center",
     justifyContent: "center",
   },
   content: {
     paddingHorizontal: 12,
+    paddingTop: 4,
     gap: 8,
-  },
-  filterOverlay: {
-    flex: 1,
-    justifyContent: "flex-end",
-  },
-  filterBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(11, 20, 38, 0.56)",
-  },
-  filterSheet: {
-    backgroundColor: Colors.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingTop: 22,
-    paddingHorizontal: 18,
-    paddingBottom: 28,
-  },
-  filterSheetHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 18,
-  },
-  filterSheetTitle: {
-    fontFamily: "Inter_700Bold",
-    fontSize: 20,
-    color: Colors.background,
-  },
-  filterSheetSubtitle: {
-    fontFamily: "Inter_400Regular",
-    fontSize: 13,
-    color: "#52637F",
-    marginTop: 4,
-  },
-  filterCloseButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#EDF2F7",
-  },
-  filterOption: {
-    minHeight: 58,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 12,
-    marginBottom: 8,
-    borderRadius: 14,
-    backgroundColor: "#F5F7FA",
-    borderWidth: 1,
-    borderColor: "#E4EAF1",
-  },
-  filterOptionSelected: {
-    backgroundColor: "rgba(0, 201, 167, 0.1)",
-    borderColor: Colors.primary,
-  },
-  filterOptionIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#E8EDF3",
-  },
-  filterOptionIconSelected: {
-    backgroundColor: Colors.primaryDark,
-  },
-  filterOptionLabel: {
-    flex: 1,
-    marginLeft: 12,
-    fontFamily: "Inter_600SemiBold",
-    fontSize: 15,
-    color: Colors.background,
-  },
-  filterOptionLabelSelected: {
-    color: Colors.primaryDark,
-  },
-  filterOptionCount: {
-    marginRight: 10,
-    fontFamily: "Inter_500Medium",
-    fontSize: 13,
-    color: "#52637F",
   },
 });
