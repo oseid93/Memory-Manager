@@ -352,7 +352,7 @@ function ActiveVideoPlayer({ uri, ready, onState }: {
 
 const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "#000",
     zIndex: 100,
   },
@@ -366,14 +366,14 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   videoPosterFallback: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: Colors.background,
     justifyContent: "center",
     alignItems: "center",
   },
   loadingVideo: { opacity: 0 },
   videoOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     paddingHorizontal: 24,
     justifyContent: "center",
     alignItems: "center",

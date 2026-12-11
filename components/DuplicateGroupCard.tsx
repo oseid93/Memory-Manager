@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   deleteOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(255, 71, 87, 0.35)",
     alignItems: "center",
     justifyContent: "center",
@@ -300,13 +300,13 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   keepBorder: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderWidth: 2,
     borderColor: Colors.primary,
     borderRadius: 8,
   },
   deleteBorder: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderWidth: 2,
     borderColor: Colors.danger,
     borderRadius: 8,

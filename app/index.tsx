@@ -12,7 +12,7 @@ import {
   useWindowDimensions,
   Platform,
 } from "react-native";
-import * as MediaLibrary from "expo-media-library";
+import * as MediaLibrary from "expo-media-library/legacy";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useGalleryDrag } from "@/hooks/useGalleryDrag";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -803,7 +803,7 @@ function NativeGalleryScreen() {
                 )}
               </View>
             </View>
-          ) : null
+          ) : undefined
         }
         onEndReached={() => {
           if (canLoadMore && !memoryWarning && !loadIssue && !requestRef.current.pending) {
@@ -1014,7 +1014,7 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(11, 20, 38, 0.85)",
     alignItems: "center",
     justifyContent: "center",
@@ -1040,7 +1040,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   deletingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: Colors.overlay,
     alignItems: "center",
     justifyContent: "center",

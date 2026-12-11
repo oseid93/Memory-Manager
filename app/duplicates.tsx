@@ -9,7 +9,7 @@ import {
   Alert,
   Platform,
 } from "react-native";
-import * as MediaLibrary from "expo-media-library";
+import * as MediaLibrary from "expo-media-library/legacy";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -662,7 +662,7 @@ export default function DuplicatesScreen() {
                 No obvious duplicates or burst photos were found in this scan.
               </Text>
             </View>
-          ) : null
+          ) : undefined
         }
         contentContainerStyle={{
           paddingBottom: selectedToDelete.size > 0 ? 120 + insets.bottom : 24 + insets.bottom,
@@ -866,7 +866,7 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: Colors.overlay,
     alignItems: "center",
     justifyContent: "center",

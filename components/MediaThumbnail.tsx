@@ -118,7 +118,7 @@ function MediaThumbnail({
 export default React.memo(MediaThumbnail);
 
 const styles = StyleSheet.create({
-  thumbnailPlaceholder: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", gap: 5 },
+  thumbnailPlaceholder: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", gap: 5 },
   placeholderIcon: {
     width: 36,
     height: 36,
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   image: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "transparent",
   },
   videoBadge: {
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
   selectedBorder: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     borderWidth: 2,
     borderColor: Colors.primary,
     borderRadius: 4,
