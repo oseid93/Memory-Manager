@@ -694,7 +694,7 @@ function NativeGalleryScreen() {
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: topInset + 8 }]}>
         <View style={styles.headerLeft}>
-          <Text style={styles.headerTitle}>Storage</Text>
+          <Text style={styles.headerTitle}>Your Media</Text>
         </View>
         {!selectMode ? (
           <Pressable
