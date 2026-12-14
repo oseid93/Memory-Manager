@@ -1,0 +1,58 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "0_QuGN0IQGw8m_fT71vGc"
+uri = "file://generated-artifacts/app-store-screenshots-1179x2556/App_Store_1_Find_1179x2556.png"
+type = "image"
+title = "App Store Screenshot 1 — Find (1179 × 2556)"
+description = "Portrait App Store screenshot downscaled from 1284 × 2778 to 1179 × 2556 px (RGB PNG, no alpha)."
+logical_id = "39bee051-f893-4642-bbca-732ac59fd65c"
+content_hash = "sha256:c974e3d849b19c89a6f392c6430f0a85486d55f1449bddd28c53f4fea1558cbe"
+size = 277033
+mtime_ms = 1797288157816
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:276a2ea6-231a-43e1-bb35-3373296ab597/39bee051-f893-4642-bbca-732ac59fd65c/0234cf62-c682-4adc-97ed-c495c64d2642"
+storage_version_token = "1797288189521444"
+content_type = "image/png"
+
+[[outputs]]
+id = "Fjlt6sBEprUS-znQ7node"
+uri = "file://generated-artifacts/app-store-screenshots-1179x2556/App_Store_2_Compress_1179x2556.png"
+type = "image"
+title = "App Store Screenshot 2 — Compress (1179 × 2556)"
+description = "Portrait App Store screenshot downscaled from 1284 × 2778 to 1179 × 2556 px (RGB PNG, no alpha)."
+logical_id = "1360f0cd-e769-4d45-9219-ca2502ad4187"
+content_hash = "sha256:e56bc4bf4f918fafdb8bfe7c2fd6f5efc5164d7b080ac6991d77211c9e275af0"
+size = 236871
+mtime_ms = 1797288158303
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:276a2ea6-231a-43e1-bb35-3373296ab597/1360f0cd-e769-4d45-9219-ca2502ad4187/5e4e1189-59b2-448b-b95a-c57da3eb8ead"
+storage_version_token = "1797288189909646"
+content_type = "image/png"
+
+[[outputs]]
+id = "Xa3-_4Xk89xEPgAtnSqxE"
+uri = "file://generated-artifacts/app-store-screenshots-1179x2556/App_Store_3_Sort_1179x2556.png"
+type = "image"
+title = "App Store Screenshot 3 — Sort (1179 × 2556)"
+description = "Portrait App Store screenshot downscaled from 1284 × 2778 to 1179 × 2556 px (RGB PNG, no alpha)."
+logical_id = "7cb227ef-fa9c-44bf-b23e-b33113dba3c5"
+content_hash = "sha256:5e4776d7a73a40eebff3259443bf919e28cebc0fe1a66236e0119711dfe29eac"
+size = 257594
+mtime_ms = 1797288158859
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:276a2ea6-231a-43e1-bb35-3373296ab597/7cb227ef-fa9c-44bf-b23e-b33113dba3c5/866f232c-5150-4034-9dd7-e73426985bf1"
+storage_version_token = "1797288190312787"
+content_type = "image/png"
+
+[[outputs]]
+id = "F2QDF4jKXNiuHsyvUK1Ev"
+uri = "file://generated-artifacts/app-store-screenshots-1179x2556/Dlt_screenshots_1179x2556.zip"
+type = "unspecified"
+title = "All 3 App Store Screenshots (1179 × 2556 ZIP)"
+description = "Zip archive containing all three 1179 × 2556 px App Store screenshots ready for upload."
+logical_id = "0dc09727-1931-42af-bc39-90063cbd2fc3"
+content_hash = "sha256:b6f36051e23a35c4e89182d26f61ced67404f5eae036edf814f973f8baf04974"
+size = 731372
+mtime_ms = 1797288158926
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:276a2ea6-231a-43e1-bb35-3373296ab597/0dc09727-1931-42af-bc39-90063cbd2fc3/1144209a-03dc-4878-8595-168a9be649c7"
+storage_version_token = "1797288190713937"
+content_type = "application/octet-stream"
