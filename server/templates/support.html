@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Support — APP_NAME_PLACEHOLDER</title>
+    <meta
+      name="description"
+      content="Get help with APP_NAME_PLACEHOLDER, browse FAQs, or report an issue."
+    />
+    <link rel="icon" href="/assets/images/favicon.png" />
+    <style>
+      :root {
+        --bg: #0b1426;
+        --surface: #121f38;
+        --surface-border: #1e3154;
+        --input-bg: #0d182d;
+        --text: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --accent: #00c9a7;
+        --accent-hover: #00b395;
+        --accent-text: #06211c;
+        --coral: #ff6b6b;
+        --success-bg: rgba(0, 201, 167, 0.12);
+        --error-bg: rgba(255, 107, 107, 0.12);
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f8fafc;
+          --surface: #ffffff;
+          --surface-border: #e2e8f0;
+          --input-bg: #f8fafc;
+          --text: #0f172a;
+          --text-secondary: #475569;
+          --accent: #009e82;
+          --accent-hover: #00856d;
+          --accent-text: #ffffff;
+          --coral: #dc2626;
+          --success-bg: rgba(0, 158, 130, 0.1);
+          --error-bg: rgba(220, 38, 38, 0.08);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 40px 20px 72px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 24px;
+        margin-bottom: 32px;
+        border-bottom: 1px solid var(--surface-border);
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      .brand img {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+      }
+
+      nav {
+        display: flex;
+        gap: 20px;
+        font-size: 14px;
+      }
+
+      nav a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      nav a:hover,
+      nav a.active {
+        color: var(--accent);
+      }
+
+      h1 {
+        font-size: 32px;
+        line-height: 1.2;
+        margin: 0 0 10px;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        color: var(--text-secondary);
+        font-size: 16px;
+        margin: 0 0 32px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--surface-border);
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 24px;
+      }
+
+      h2 {
+        font-size: 20px;
+        margin: 0 0 16px;
+        letter-spacing: -0.01em;
+      }
+
+      details {
+        border-top: 1px solid var(--surface-border);
+        padding: 14px 0;
+      }
+
+      details:first-of-type {
+        border-top: none;
+        padding-top: 4px;
+      }
+
+      details:last-of-type {
+        padding-bottom: 0;
+      }
+
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 15px;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      summary::-webkit-details-marker {
+        display: none;
+      }
+
+      summary::after {
+        content: "+";
+        font-size: 18px;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      details[open] summary::after {
+        content: "−";
+      }
+
+      details p {
+        margin: 10px 0 0;
+        color: var(--text-secondary);
+        font-size: 14.5px;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .category-row {
+        display: flex;
+        gap: 10px;
+      }
+
+      .category-option {
+        flex: 1;
+        position: relative;
+      }
+
+      .category-option input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .category-option span {
+        display: block;
+        text-align: center;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--surface-border);
+        background: var(--input-bg);
+        color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.15s, color 0.15s, background 0.15s;
+      }
+
+      .category-option input:checked + span {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--success-bg);
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 130px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--surface-border);
+        background: var(--input-bg);
+        color: var(--text);
+        font: inherit;
+        font-size: 15px;
+        resize: vertical;
+      }
+
+      textarea:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+        border-color: var(--accent);
+      }
+
+      .helper {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin: 6px 0 0;
+      }
+
+      button[type="submit"] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 10px;
+        background: var(--accent);
+        color: var(--accent-text);
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s, opacity 0.15s;
+      }
+
+      button[type="submit"]:hover {
+        background: var(--accent-hover);
+      }
+
+      button[type="submit"]:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .status {
+        display: none;
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
+
+      .status.success {
+        display: block;
+        background: var(--success-bg);
+        border: 1px solid var(--accent);
+        color: var(--text);
+      }
+
+      .status.error {
+        display: block;
+        background: var(--error-bg);
+        border: 1px solid var(--coral);
+        color: var(--text);
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      footer {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid var(--surface-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      footer a {
+        color: var(--text-secondary);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <a class="brand" href="/">
+          <img src="/assets/images/icon.png" alt="APP_NAME_PLACEHOLDER icon" />
+          <span>APP_NAME_PLACEHOLDER</span>
+        </a>
+        <nav aria-label="Site navigation">
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/support" class="active">Support</a>
+        </nav>
+      </header>
+
+      <main>
+        <h1>Support</h1>
+        <p class="subtitle">
+          Need help with APP_NAME_PLACEHOLDER? Check the common questions below
+          or send us a message directly.
+        </p>
+
+        <section class="card">
+          <h2>Frequently Asked Questions</h2>
+
+          <details open>
+            <summary>Can I recover photos or videos I deleted by mistake?</summary>
+            <p>
+              Yes. When you delete items in APP_NAME_PLACEHOLDER, your device
+              moves them to its built-in Recently Deleted album rather than
+              erasing them permanently right away. On iPhone, open the Photos
+              app and go to <strong>Utilities &rarr; Recently Deleted</strong>
+              to restore items within 30 days, or permanently erase them to free
+              up space immediately.
+            </p>
+          </details>
+
+          <details>
+            <summary>Are my photos or videos ever uploaded to a server?</summary>
+            <p>
+              No. All gallery browsing, storage estimation, duplicate detection,
+              photo compression, and deletions happen strictly on your device.
+              Read our <a href="/privacy">Privacy Policy</a> for full details.
+            </p>
+          </details>
+
+          <details>
+            <summary>Why does APP_NAME_PLACEHOLDER ask for Photo Library access?</summary>
+            <p>
+              APP_NAME_PLACEHOLDER needs access to your Photo Library to display
+              your photos and videos, calculate storage savings, scan for
+              duplicates, compress images, and delete items you select. You can
+              change between Full Access and Limited Access anytime in your
+              iPhone's <strong>Settings &rarr; Privacy &amp; Security &rarr;
+              Photos &rarr; APP_NAME_PLACEHOLDER</strong>.
+            </p>
+          </details>
+
+          <details>
+            <summary>How does photo compression work?</summary>
+            <p>
+              Select one or more photos and choose a compression preset (High,
+              Medium, or Low quality). APP_NAME_PLACEHOLDER creates a smaller
+              compressed copy in your library so you can save storage space
+              without losing your memories.
+            </p>
+          </details>
+
+          <details>
+            <summary>How does duplicate photo detection work?</summary>
+            <p>
+              Duplicate detection analyzes your recently modified photos on your
+              device to group burst shots and visually similar images together.
+              You can review every group side-by-side and choose which photo to
+              keep before deleting anything.
+            </p>
+          </details>
+        </section>
+
+        <section class="card">
+          <h2>Contact Support</h2>
+          <form id="support-form">
+            <div class="form-group">
+              <label>What can we help with?</label>
+              <div class="category-row">
+                <label class="category-option">
+                  <input
+                    type="radio"
+                    name="category"
+                    value="issue"
+                    checked
+                  />
+                  <span>Report an Issue</span>
+                </label>
+                <label class="category-option">
+                  <input
+                    type="radio"
+                    name="category"
+                    value="feedback"
+                  />
+                  <span>Question / Feedback</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="message">Message</label>
+              <textarea
+                id="message"
+                name="message"
+                maxlength="2000"
+                required
+                placeholder="Describe your question or issue, including your device model and iOS version if reporting a bug. Include your email address if you'd like a reply."
+              ></textarea>
+              <p class="helper">Up to 2,000 characters.</p>
+            </div>
+
+            <button type="submit" id="submit-btn">Send Message</button>
+            <div id="form-status" class="status" role="status" aria-live="polite"></div>
+          </form>
+        </section>
+      </main>
+
+      <footer>
+        <span>&copy; 2026 APP_NAME_PLACEHOLDER</span>
+        <div>
+          <a href="/support">Support</a> &middot;
+          <a href="/privacy">Privacy Policy</a>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        const form = document.getElementById("support-form");
+        const submitBtn = document.getElementById("submit-btn");
+        const statusEl = document.getElementById("form-status");
+        const messageEl = document.getElementById("message");
+
+        form.addEventListener("submit", async function (event) {
+          event.preventDefault();
+          const category =
+            form.querySelector('input[name="category"]:checked')?.value ||
+            "issue";
+          const message = messageEl.value.trim();
+
+          if (!message) {
+            statusEl.className = "status error";
+            statusEl.textContent = "Please enter a message before sending.";
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Sending...";
+          statusEl.className = "status";
+          statusEl.textContent = "";
+
+          try {
+            const response = await fetch("/api/feedback", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ category, message }),
+            });
+
+            if (!response.ok) {
+              const data = await response.json().catch(() => ({}));
+              throw new Error(
+                data.message || "Could not send your message. Please try again."
+              );
+            }
+
+            messageEl.value = "";
+            statusEl.className = "status success";
+            statusEl.textContent =
+              "Thanks! Your message has been received by our support team.";
+          } catch (err) {
+            statusEl.className = "status error";
+            statusEl.textContent =
+              err && err.message
+                ? err.message
+                : "Something went wrong. Please try again.";
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Send Message";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -146,16 +146,36 @@ function serveLandingPage({
 }
 
 function configureExpoAndLanding(app: express.Application) {
-  const templatePath = path.resolve(
-    process.cwd(),
-    "server",
-    "templates",
-    "landing-page.html",
+  const templatesDir = path.resolve(process.cwd(), "server", "templates");
+  const landingPageTemplate = fs.readFileSync(
+    path.resolve(templatesDir, "landing-page.html"),
+    "utf-8",
   );
-  const landingPageTemplate = fs.readFileSync(templatePath, "utf-8");
+  const privacyPolicyTemplate = fs.readFileSync(
+    path.resolve(templatesDir, "privacy-policy.html"),
+    "utf-8",
+  );
+  const supportPageTemplate = fs.readFileSync(
+    path.resolve(templatesDir, "support.html"),
+    "utf-8",
+  );
   const appName = getAppName();
 
   log("Serving static Expo files with dynamic manifest routing");
+
+  const renderStaticPage = (template: string, res: Response) => {
+    const html = template.replace(/APP_NAME_PLACEHOLDER/g, appName);
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.status(200).send(html);
+  };
+
+  app.get(["/privacy", "/privacy-policy"], (_req: Request, res: Response) => {
+    renderStaticPage(privacyPolicyTemplate, res);
+  });
+
+  app.get("/support", (_req: Request, res: Response) => {
+    renderStaticPage(supportPageTemplate, res);
+  });
 
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.path.startsWith("/api")) {

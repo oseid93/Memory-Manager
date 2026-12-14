@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy — APP_NAME_PLACEHOLDER</title>
+    <meta
+      name="description"
+      content="Privacy Policy for APP_NAME_PLACEHOLDER, the on-device photo and video storage cleaner."
+    />
+    <link rel="icon" href="/assets/images/favicon.png" />
+    <style>
+      :root {
+        --bg: #0b1426;
+        --surface: #121f38;
+        --surface-border: #1e3154;
+        --text: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --accent: #00c9a7;
+        --accent-soft: rgba(0, 201, 167, 0.12);
+        --coral: #ff6b6b;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f8fafc;
+          --surface: #ffffff;
+          --surface-border: #e2e8f0;
+          --text: #0f172a;
+          --text-secondary: #475569;
+          --accent: #009e82;
+          --accent-soft: rgba(0, 158, 130, 0.1);
+          --coral: #e05252;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 40px 20px 72px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 24px;
+        margin-bottom: 32px;
+        border-bottom: 1px solid var(--surface-border);
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      .brand img {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+      }
+
+      nav {
+        display: flex;
+        gap: 20px;
+        font-size: 14px;
+      }
+
+      nav a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      nav a:hover,
+      nav a.active {
+        color: var(--accent);
+      }
+
+      h1 {
+        font-size: 32px;
+        line-height: 1.2;
+        margin: 0 0 8px;
+        letter-spacing: -0.02em;
+      }
+
+      .meta {
+        color: var(--text-secondary);
+        font-size: 14px;
+        margin: 0 0 28px;
+      }
+
+      .summary-banner {
+        background: var(--accent-soft);
+        border: 1px solid var(--accent);
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 32px;
+        font-size: 15px;
+      }
+
+      .summary-banner strong {
+        color: var(--accent);
+      }
+
+      section {
+        background: var(--surface);
+        border: 1px solid var(--surface-border);
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 20px;
+      }
+
+      h2 {
+        font-size: 19px;
+        margin: 0 0 12px;
+        letter-spacing: -0.01em;
+      }
+
+      p {
+        margin: 0 0 12px;
+        color: var(--text-secondary);
+        font-size: 15px;
+      }
+
+      p:last-child {
+        margin-bottom: 0;
+      }
+
+      ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+        color: var(--text-secondary);
+        font-size: 15px;
+      }
+
+      li {
+        margin-bottom: 8px;
+      }
+
+      li:last-child {
+        margin-bottom: 0;
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      footer {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid var(--surface-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      footer a {
+        color: var(--text-secondary);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <a class="brand" href="/">
+          <img src="/assets/images/icon.png" alt="APP_NAME_PLACEHOLDER icon" />
+          <span>APP_NAME_PLACEHOLDER</span>
+        </a>
+        <nav aria-label="Site navigation">
+          <a href="/privacy" class="active">Privacy Policy</a>
+          <a href="/support">Support</a>
+        </nav>
+      </header>
+
+      <main>
+        <h1>Privacy Policy</h1>
+        <p class="meta">Effective Date: December 14, 2026</p>
+
+        <div class="summary-banner">
+          <strong>Your photos and videos stay on your device.</strong>
+          APP_NAME_PLACEHOLDER processes your media library locally on your
+          phone. We never upload, store, sell, or share your photos, videos, or
+          library metadata.
+        </div>
+
+        <section>
+          <h2>1. Information We Access On Your Device</h2>
+          <p>
+            To help you review storage usage, find duplicate or similar photos,
+            compress large images, and delete unwanted items,
+            APP_NAME_PLACEHOLDER requests permission to access your device's
+            Photo Library.
+          </p>
+          <ul>
+            <li>
+              <strong>Photos and Videos:</strong> Accessed solely on your device
+              through Apple's and Android's native media library APIs after you
+              grant permission.
+            </li>
+            <li>
+              <strong>On-Device Processing:</strong> File size estimates,
+              perceptual image fingerprints for duplicate detection, and photo
+              compression are computed entirely on your device. None of your
+              media files or image hashes leave your device.
+            </li>
+            <li>
+              <strong>Deletions:</strong> When you confirm a deletion, items
+              are deleted using your operating system's native media deletion
+              flow (which moves deleted items to your device's Recently Deleted
+              album according to system rules).
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>2. Data Stored Locally on Your Device</h2>
+          <p>
+            APP_NAME_PLACEHOLDER stores a small amount of non-sensitive data
+            locally on your device to make the app faster and remember your
+            preferences:
+          </p>
+          <ul>
+            <li>
+              App preferences (such as whether you chose to hide the Recently
+              Deleted reminder).
+            </li>
+            <li>
+              A local cache of perceptual photo hashes so repeat duplicate scans
+              run faster.
+            </li>
+          </ul>
+          <p>
+            This local data never leaves your device and is automatically
+            removed when you uninstall APP_NAME_PLACEHOLDER.
+          </p>
+        </section>
+
+        <section>
+          <h2>3. Optional Feedback &amp; Support Messages</h2>
+          <p>
+            If you voluntarily submit a bug report or feedback through the
+            in-app feedback form or our <a href="/support">Support page</a>, we
+            receive and store only:
+          </p>
+          <ul>
+            <li>The category you selected (issue or feedback).</li>
+            <li>The message text you typed.</li>
+            <li>The date and time the submission was sent.</li>
+          </ul>
+          <p>
+            We use these submissions solely to troubleshoot bugs, answer support
+            requests, and improve APP_NAME_PLACEHOLDER. Please avoid including
+            sensitive personal information in feedback messages unless you
+            voluntarily include a contact email so we can reply.
+          </p>
+        </section>
+
+        <section>
+          <h2>4. No Accounts, No Tracking, No Third-Party Data Sharing</h2>
+          <ul>
+            <li>
+              APP_NAME_PLACEHOLDER does not require account registration or
+              sign-in.
+            </li>
+            <li>
+              We do not display third-party advertising or use ad-tracking SDKs.
+            </li>
+            <li>
+              We do not sell, rent, or trade your data to third parties.
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>5. Managing Permissions &amp; Your Choices</h2>
+          <p>
+            You can revoke or adjust Photo Library access (Full Access, Limited
+            Access, or None) at any time in your device settings (on iOS:
+            Settings &rarr; Privacy &amp; Security &rarr; Photos &rarr;
+            APP_NAME_PLACEHOLDER).
+          </p>
+          <p>
+            If you previously submitted a feedback or support message and would
+            like it deleted, please let us know via the
+            <a href="/support">Support page</a> with enough detail to identify
+            your submission.
+          </p>
+        </section>
+
+        <section>
+          <h2>6. Children's Privacy</h2>
+          <p>
+            APP_NAME_PLACEHOLDER does not knowingly collect personal information
+            from children under 13 (or the applicable age of digital consent in
+            your region). Because media processing occurs strictly on-device and
+            no account is required, we do not maintain user profiles.
+          </p>
+        </section>
+
+        <section>
+          <h2>7. Changes to This Policy</h2>
+          <p>
+            We may update this Privacy Policy from time to time to reflect app
+            updates or legal requirements. When we make changes, we will update
+            the Effective Date at the top of this page.
+          </p>
+        </section>
+
+        <section>
+          <h2>8. Contact Us</h2>
+          <p>
+            If you have questions about this Privacy Policy or how
+            APP_NAME_PLACEHOLDER handles data, please reach out through our
+            <a href="/support">Support page</a>.
+          </p>
+        </section>
+      </main>
+
+      <footer>
+        <span>&copy; 2026 APP_NAME_PLACEHOLDER</span>
+        <div>
+          <a href="/support">Support</a> &middot;
+          <a href="/privacy">Privacy Policy</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
