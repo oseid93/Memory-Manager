@@ -17,6 +17,17 @@ import { trackEvent } from "@/lib/analytics";
 
 type FeedbackCategory = "issue" | "feedback";
 
+// Sampled from the App Store screenshots.
+const Brand = {
+  purple: "#4A13D6",
+  ink: "#17083F",
+  mutedInk: "#473C68",
+  lavender: "#F1ECFF",
+  lavenderSurface: "#F7F4FF",
+  border: "#DED4F6",
+  placeholder: "#7D739C",
+};
+
 interface FeedbackModalProps {
   visible: boolean;
   onClose: () => void;
@@ -102,7 +113,7 @@ export default function FeedbackModal({ visible, onClose }: FeedbackModalProps) 
                   accessibilityLabel="Close feedback"
                   hitSlop={8}
                 >
-                  <Ionicons name="close" size={22} color={Colors.background} />
+                  <Ionicons name="close" size={22} color={Brand.ink} />
                 </Pressable>
               </View>
 
@@ -127,7 +138,7 @@ export default function FeedbackModal({ visible, onClose }: FeedbackModalProps) 
                 value={message}
                 onChangeText={setMessage}
                 placeholder={category === "issue" ? "Tell us what went wrong..." : "Tell us what you think..."}
-                placeholderTextColor="#8B9DC3"
+                placeholderTextColor={Brand.placeholder}
                 multiline
                 maxLength={2000}
                 textAlignVertical="top"
@@ -183,7 +194,7 @@ function CategoryButton({
       accessibilityRole="radio"
       accessibilityState={{ selected }}
     >
-      <Ionicons name={icon} size={17} color={selected ? Colors.primaryDark : "#52637F"} />
+      <Ionicons name={icon} size={17} color={selected ? Brand.purple : Brand.mutedInk} />
       <Text style={[styles.categoryText, selected && styles.categoryTextSelected]}>{label}</Text>
     </Pressable>
   );
@@ -196,7 +207,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(11, 20, 38, 0.62)",
+    backgroundColor: "rgba(23, 8, 63, 0.62)",
   },
   modalCard: {
     backgroundColor: Colors.white,
@@ -222,25 +233,25 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: "#EDF2F7",
+    backgroundColor: Brand.lavender,
     alignItems: "center",
     justifyContent: "center",
   },
   title: {
     fontFamily: "Inter_700Bold",
     fontSize: 21,
-    color: Colors.background,
+    color: Brand.ink,
   },
   subtitle: {
     fontFamily: "Inter_400Regular",
     fontSize: 13,
-    color: "#52637F",
+    color: Brand.mutedInk,
     marginTop: 4,
   },
   fieldLabel: {
     fontFamily: "Inter_600SemiBold",
     fontSize: 13,
-    color: Colors.background,
+    color: Brand.ink,
     marginBottom: 8,
   },
   categoryRow: {
@@ -257,40 +268,40 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 8,
     borderWidth: 1,
-    borderColor: "#DCE4EE",
+    borderColor: Brand.border,
     borderRadius: 12,
-    backgroundColor: "#F7F9FC",
+    backgroundColor: Brand.lavenderSurface,
   },
   categoryButtonSelected: {
-    backgroundColor: "rgba(0, 201, 167, 0.12)",
-    borderColor: Colors.primary,
+    backgroundColor: Brand.lavender,
+    borderColor: Brand.purple,
   },
   categoryText: {
     fontFamily: "Inter_500Medium",
     fontSize: 12,
-    color: "#52637F",
+    color: Brand.mutedInk,
   },
   categoryTextSelected: {
-    color: Colors.primaryDark,
+    color: Brand.purple,
   },
   input: {
     minHeight: 132,
     borderWidth: 1,
-    borderColor: "#DCE4EE",
+    borderColor: Brand.border,
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontFamily: "Inter_400Regular",
     fontSize: 15,
     lineHeight: 21,
-    color: Colors.background,
-    backgroundColor: "#F7F9FC",
+    color: Brand.ink,
+    backgroundColor: Brand.lavenderSurface,
   },
   characterCount: {
     alignSelf: "flex-end",
     fontFamily: "Inter_400Regular",
     fontSize: 11,
-    color: "#8B9DC3",
+    color: Brand.placeholder,
     marginTop: 5,
     marginBottom: 12,
   },
@@ -313,7 +324,7 @@ const styles = StyleSheet.create({
   primaryButton: {
     minHeight: 50,
     borderRadius: 14,
-    backgroundColor: Colors.primaryDark,
+    backgroundColor: Brand.purple,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -335,7 +346,7 @@ const styles = StyleSheet.create({
     width: 58,
     height: 58,
     borderRadius: 29,
-    backgroundColor: Colors.primary,
+    backgroundColor: Brand.purple,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
@@ -344,7 +355,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     fontSize: 14,
     lineHeight: 21,
-    color: "#52637F",
+    color: Brand.mutedInk,
     textAlign: "center",
     marginTop: 5,
   },
