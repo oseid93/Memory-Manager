@@ -61,8 +61,8 @@ export function DiagnosticReport({ visible, onClose, error, componentStack, even
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: "#000A" },
   card: { maxHeight: "80%", backgroundColor: Colors.background, padding: 20, borderRadius: 16, alignSelf: "center", width: "100%", maxWidth: 500 },
-  title: { color: Colors.white, fontWeight: "700", fontSize: 20, marginBottom: 12 },
-  text: { color: Colors.white, marginBottom: 12, lineHeight: 21 },
+  title: { color: Colors.text, fontWeight: "700", fontSize: 20, marginBottom: 12 },
+  text: { color: Colors.text, marginBottom: 12, lineHeight: 21 },
   action: { padding: 12 },
   actionText: { color: Colors.primary, fontWeight: "600", textAlign: "center" },
 });

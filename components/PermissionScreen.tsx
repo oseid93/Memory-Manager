@@ -2,7 +2,7 @@ import React from "react";
 import { View, StyleSheet, Text, Pressable, Platform, Linking } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Colors from "@/constants/colors";
+import Colors, { Brand } from "@/constants/colors";
 
 interface PermissionScreenProps {
   onRequestPermission: () => void;
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 24,
-    backgroundColor: "rgba(0, 201, 167, 0.12)",
+    backgroundColor: Brand.lavender,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 24,

@@ -3,7 +3,7 @@ import { View, StyleSheet, Text, Pressable, Platform, FlatList } from "react-nat
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import Colors from "@/constants/colors";
+import Colors, { Brand } from "@/constants/colors";
 import { DuplicateGroup, MediaAssetInfo, formatFileSize } from "@/lib/media";
 
 interface Props {
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "rgba(0, 201, 167, 0.15)",
+    backgroundColor: Brand.lavender,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,

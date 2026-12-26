@@ -44,7 +44,7 @@ function RootLayoutContent() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <KeyboardProvider>
             <RecentlyDeletedNoticeProvider>
-              <StatusBar style="light" />
+              <StatusBar style="dark" />
               <RootLayoutNav />
             </RecentlyDeletedNoticeProvider>
           </KeyboardProvider>

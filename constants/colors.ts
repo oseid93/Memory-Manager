@@ -1,34 +1,3 @@
-const Colors = {
-  primary: "#00C9A7",
-  primaryDark: "#00A88A",
-  accent: "#FF6B6B",
-  accentLight: "#FF8A8A",
-  background: "#0B1426",
-  surface: "#132039",
-  surfaceLight: "#1A2D4D",
-  surfaceHighlight: "#223758",
-  text: "#F0F4F8",
-  textSecondary: "#8B9DC3",
-  textMuted: "#5A6F94",
-  border: "#1E3250",
-  danger: "#FF4757",
-  dangerLight: "#FF6B7A",
-  success: "#2ED573",
-  warning: "#FFA502",
-  white: "#FFFFFF",
-  black: "#000000",
-  overlay: "rgba(11, 20, 38, 0.85)",
-  cardGradientStart: "#162544",
-  cardGradientEnd: "#0F1D35",
-  light: {
-    text: "#F0F4F8",
-    background: "#0B1426",
-    tint: "#00C9A7",
-    tabIconDefault: "#5A6F94",
-    tabIconSelected: "#00C9A7",
-  },
-};
-
 // Sampled from the App Store screenshots.
 export const Brand = {
   purple: "#4A13D6",
@@ -38,6 +7,37 @@ export const Brand = {
   lavenderSurface: "#F7F4FF",
   border: "#DED4F6",
   placeholder: "#7D739C",
+};
+
+const Colors = {
+  primary: Brand.purple,
+  primaryDark: Brand.purple,
+  accent: "#D92D3F",
+  accentLight: "#E5485A",
+  background: "#FFFFFF",
+  surface: Brand.lavenderSurface,
+  surfaceLight: Brand.lavender,
+  surfaceHighlight: "#E8E0FC",
+  text: Brand.ink,
+  textSecondary: Brand.mutedInk,
+  textMuted: Brand.placeholder,
+  border: Brand.border,
+  danger: "#D92D3F",
+  dangerLight: "#C62637",
+  success: Brand.purple,
+  warning: "#FFA502",
+  white: "#FFFFFF",
+  black: "#000000",
+  overlay: "rgba(23, 8, 63, 0.62)",
+  cardGradientStart: Brand.lavender,
+  cardGradientEnd: Brand.lavenderSurface,
+  light: {
+    text: Brand.ink,
+    background: "#FFFFFF",
+    tint: Brand.purple,
+    tabIconDefault: Brand.placeholder,
+    tabIconSelected: Brand.purple,
+  },
 };
 
 export default Colors;

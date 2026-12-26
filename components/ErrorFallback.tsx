@@ -42,8 +42,8 @@ export function ErrorFallback({ error, componentStack, resetError }: ErrorFallba
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: "center", alignItems: "center", gap: 16, padding: 24, backgroundColor: Colors.background },
-  title: { color: Colors.white, fontSize: 28, fontWeight: "700", textAlign: "center" },
-  message: { color: Colors.white, fontSize: 16, textAlign: "center" },
+  title: { color: Colors.text, fontSize: 28, fontWeight: "700", textAlign: "center" },
+  message: { color: Colors.text, fontSize: 16, textAlign: "center" },
   button: { borderRadius: 8, paddingHorizontal: 18, paddingVertical: 12 },
   buttonText: { color: Colors.primary, fontWeight: "700" },
 });

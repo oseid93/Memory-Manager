@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useReducedMotion } from "react-native-reanimated";
 import * as Haptics from "expo-haptics";
-import Colors from "@/constants/colors";
+import Colors, { Brand } from "@/constants/colors";
 import {
   MediaFilter,
   MediaAssetInfo,
@@ -91,7 +91,7 @@ const webFallbackStyles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 24,
-    backgroundColor: "rgba(0, 201, 167, 0.12)",
+    backgroundColor: Brand.lavender,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 24,
@@ -995,7 +995,7 @@ const styles = StyleSheet.create({
     gap: 6,
     marginHorizontal: 16,
     marginBottom: 4,
-    backgroundColor: "rgba(0, 201, 167, 0.1)",
+    backgroundColor: Brand.lavender,
     borderRadius: 8,
   },
   selectModeText: {
@@ -1022,7 +1022,7 @@ const styles = StyleSheet.create({
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(11, 20, 38, 0.85)",
+    backgroundColor: Colors.overlay,
     alignItems: "center",
     justifyContent: "center",
     zIndex: 50,
@@ -1066,7 +1066,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   memoryWarning: { backgroundColor: Colors.surface, padding: 12 },
-  memoryWarningText: { color: Colors.white, textAlign: "center" },
+  memoryWarningText: { color: Colors.text, textAlign: "center" },
   pageAction: { alignSelf: "center", padding: 12 },
   pageActionText: { color: Colors.primary, fontFamily: "Inter_600SemiBold" },
   loadingMore: {

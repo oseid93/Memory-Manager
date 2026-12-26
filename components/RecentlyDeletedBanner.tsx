@@ -21,7 +21,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import Colors from "@/constants/colors";
+import Colors, { Brand } from "@/constants/colors";
 
 const SUPPRESSED_STORAGE_KEY = "delete_app:recently_deleted_notice_suppressed";
 
@@ -183,7 +183,7 @@ function RecentlyDeletedModal({
             accessibilityLabel="Close"
             testID="dismiss-recently-deleted-banner"
           >
-            <Ionicons name="close" size={20} color="#52637F" />
+            <Ionicons name="close" size={20} color={Brand.mutedInk} />
           </Pressable>
 
           <ScrollView
@@ -206,7 +206,7 @@ function RecentlyDeletedModal({
               <Ionicons
                 name="folder-open-outline"
                 size={15}
-                color="#52637F"
+                color={Brand.mutedInk}
               />
               <Text style={styles.pathText}>{pathHint}</Text>
             </View>
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(11, 20, 38, 0.65)",
+    backgroundColor: Colors.overlay,
   },
   card: {
     width: "100%",
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingHorizontal: 22,
     paddingBottom: 20,
-    shadowColor: "#07101F",
+    shadowColor: Brand.ink,
     shadowOffset: { width: 0, height: 14 },
     shadowOpacity: 0.3,
     shadowRadius: 24,
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#EDF2F7",
+    backgroundColor: Brand.lavender,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 18,
-    backgroundColor: "rgba(0, 201, 167, 0.14)",
+    backgroundColor: Brand.lavender,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
     fontSize: 19,
     lineHeight: 25,
-    color: Colors.background,
+    color: Brand.ink,
     textAlign: "center",
     marginBottom: 8,
     paddingHorizontal: 12,
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     fontSize: 14,
     lineHeight: 21,
-    color: "#52637F",
+    color: Brand.mutedInk,
     textAlign: "center",
     marginBottom: 16,
   },
@@ -319,9 +319,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    backgroundColor: "#F3F6FA",
+    backgroundColor: Brand.lavenderSurface,
     borderWidth: 1,
-    borderColor: "#E2E9F2",
+    borderColor: Brand.border,
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 14,
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     fontSize: 12,
     lineHeight: 17,
-    color: "#43536E",
+    color: Brand.mutedInk,
     textAlign: "center",
   },
   primaryButton: {
@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     fontFamily: "Inter_500Medium",
     fontSize: 13,
-    color: "#6A7A95",
+    color: Brand.placeholder,
     textAlign: "center",
   },
 });

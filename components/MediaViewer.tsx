@@ -17,7 +17,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { openGalleryVideo, type GalleryVideoState } from "@/lib/gallery-video";
 import * as Haptics from "expo-haptics";
-import Colors from "@/constants/colors";
+import Colors, { Brand } from "@/constants/colors";
 import { MediaAssetInfo, formatFileSize, formatDuration, CompressionPreset } from "@/lib/media";
 import CompressSheet from "@/components/CompressSheet";
 
@@ -110,7 +110,7 @@ export default function MediaViewer({ assets, initialIndex, onClose, onDelete, o
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="dark-content" />
 
       <ActiveIndexContext.Provider value={currentIndex}>
         <FlatList
@@ -171,7 +171,7 @@ export default function MediaViewer({ assets, initialIndex, onClose, onDelete, o
             testID="close-viewer"
           >
             <View style={styles.actionCircle}>
-              <Ionicons name="close" size={24} color={Colors.white} />
+              <Ionicons name="close" size={24} color={Colors.primary} />
             </View>
             <Text style={styles.actionLabel}>Close</Text>
           </Pressable>
@@ -184,7 +184,7 @@ export default function MediaViewer({ assets, initialIndex, onClose, onDelete, o
               testID="keep-viewer"
             >
               <View style={[styles.actionCircle, isKeeper ? styles.keeperCircle : styles.keepCircle]}>
-                <Ionicons name={isKeeper ? "star" : "star-outline"} size={22} color={Colors.white} />
+                <Ionicons name={isKeeper ? "star" : "star-outline"} size={22} color={isKeeper ? Colors.white : Colors.primary} />
               </View>
               <Text style={[styles.actionLabel, styles.keepLabel]}>
                 {isKeeper ? "Keeping" : "Keep this"}
@@ -199,7 +199,7 @@ export default function MediaViewer({ assets, initialIndex, onClose, onDelete, o
               testID="compress-viewer"
             >
               <View style={[styles.actionCircle, styles.compressCircle]}>
-                <Ionicons name="contract-outline" size={22} color={Colors.white} />
+                <Ionicons name="contract-outline" size={22} color={Colors.primary} />
               </View>
               <Text style={[styles.actionLabel, styles.compressLabel]}>Compress</Text>
             </Pressable>
@@ -212,7 +212,7 @@ export default function MediaViewer({ assets, initialIndex, onClose, onDelete, o
               testID="delete-viewer"
             >
               <View style={[styles.actionCircle, styles.deleteCircle]}>
-                <Ionicons name="trash" size={22} color={Colors.white} />
+                <Ionicons name="trash" size={22} color={Colors.danger} />
               </View>
               <Text style={[styles.actionLabel, styles.deleteLabel]}>Delete</Text>
             </Pressable>
@@ -311,7 +311,7 @@ function VideoPlayer({ asset, width, height }: { asset: MediaAssetInfo; width: n
               </Pressable>
             ) : state === "loading" ? (
               <>
-                <ActivityIndicator size="large" color={Colors.primary} />
+                <ActivityIndicator size="large" color={Colors.white} />
                 <Text style={styles.videoStatusText} accessibilityLiveRegion="polite">
                   {Platform.OS === "ios" ? "Opening video from Photos…" : "Opening video…"}
                 </Text>
@@ -353,7 +353,7 @@ function ActiveVideoPlayer({ uri, ready, onState }: {
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "#000",
+    backgroundColor: Colors.background,
     zIndex: 100,
   },
   mediaContainer: {
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "rgba(0,0,0,0.8)",
+    backgroundColor: Colors.background,
     paddingHorizontal: 20,
     paddingTop: 14,
   },
@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
   filename: {
     fontFamily: "Inter_600SemiBold",
     fontSize: 14,
-    color: Colors.white,
+    color: Colors.text,
     marginBottom: 6,
   },
   infoRow: {
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.1)",
+    borderTopColor: Colors.border,
   },
   actionButton: {
     alignItems: "center",
@@ -461,18 +461,18 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: "rgba(255,255,255,0.15)",
+    backgroundColor: Colors.surfaceLight,
     alignItems: "center",
     justifyContent: "center",
   },
   deleteCircle: {
-    backgroundColor: "rgba(255, 107, 107, 0.3)",
+    backgroundColor: "rgba(217, 45, 63, 0.12)",
   },
   compressCircle: {
-    backgroundColor: "rgba(0, 201, 167, 0.3)",
+    backgroundColor: Brand.lavender,
   },
   keepCircle: {
-    backgroundColor: "rgba(0, 201, 167, 0.3)",
+    backgroundColor: Brand.lavender,
   },
   keeperCircle: {
     backgroundColor: Colors.primary,

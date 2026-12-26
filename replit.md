@@ -41,7 +41,7 @@ lib/
   query-client.ts   - React Query client config
 
 constants/
-  colors.ts         - Dark theme color palette
+  colors.ts         - White and purple color palette
 ```
 
 ## Features
@@ -72,4 +72,4 @@ constants/
 
 ## Theme
 
-Dark navy theme with teal (#00C9A7) primary and coral (#FF6B6B) accent colors.
+White background with purple (#4A13D6) accent, navy-purple (#17083F) text and lavender surfaces (palette in constants/colors.ts). Red is kept for delete actions.

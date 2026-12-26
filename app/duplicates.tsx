@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { Stack, useRouter } from "expo-router";
-import Colors from "@/constants/colors";
+import Colors, { Brand } from "@/constants/colors";
 import {
   MediaAssetInfo,
   DuplicateGroup,
@@ -801,7 +801,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: "rgba(0, 201, 167, 0.15)",
+    backgroundColor: Brand.lavender,
   },
   rescanText: {
     fontFamily: "Inter_600SemiBold",
