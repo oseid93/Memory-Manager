@@ -29,4 +29,15 @@ const Colors = {
   },
 };
 
+// Sampled from the App Store screenshots.
+export const Brand = {
+  purple: "#4A13D6",
+  ink: "#17083F",
+  mutedInk: "#473C68",
+  lavender: "#F1ECFF",
+  lavenderSurface: "#F7F4FF",
+  border: "#DED4F6",
+  placeholder: "#7D739C",
+};
+
 export default Colors;

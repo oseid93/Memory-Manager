@@ -2,7 +2,7 @@ import React from "react";
 import { View, StyleSheet, Pressable, Text, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import Colors from "@/constants/colors";
+import Colors, { Brand } from "@/constants/colors";
 import { SortOption } from "@/lib/media";
 
 interface SortBarProps {
@@ -21,7 +21,7 @@ export default function SortBar({ activeSort, onSortChange }: SortBarProps) {
   return (
     <View style={styles.container}>
       <View style={styles.labelRow}>
-        <Ionicons name="swap-vertical" size={14} color="#52637F" />
+        <Ionicons name="swap-vertical" size={14} color={Brand.mutedInk} />
         <Text style={styles.label}>Sort by</Text>
       </View>
       <View style={styles.optionsRow}>
@@ -40,7 +40,7 @@ export default function SortBar({ activeSort, onSortChange }: SortBarProps) {
               <Ionicons
                 name={option.icon}
                 size={13}
-                color={isActive ? Colors.white : "#52637F"}
+                color={isActive ? Colors.white : Brand.ink}
               />
               <Text style={[styles.sortLabel, isActive && styles.sortLabelActive]}>
                 {option.label}
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: "Inter_500Medium",
     fontSize: 12,
-    color: "#52637F",
+    color: Brand.mutedInk,
   },
   optionsRow: {
     flexDirection: "row",
@@ -80,16 +80,16 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 9,
     borderRadius: 8,
-    backgroundColor: "#EDF2F7",
+    backgroundColor: Brand.lavender,
     gap: 4,
   },
   sortButtonActive: {
-    backgroundColor: Colors.primaryDark,
+    backgroundColor: Brand.purple,
   },
   sortLabel: {
     fontFamily: "Inter_500Medium",
     fontSize: 12,
-    color: "#35445F",
+    color: Brand.ink,
   },
   sortLabelActive: {
     color: Colors.white,

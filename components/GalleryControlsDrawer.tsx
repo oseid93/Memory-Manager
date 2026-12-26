@@ -2,7 +2,7 @@ import React from "react";
 import { View, StyleSheet, Text, Pressable, Platform, Animated, PanResponder } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import Colors from "@/constants/colors";
+import Colors, { Brand } from "@/constants/colors";
 import { MediaFilter, SortOption } from "@/lib/media";
 import StorageSummary from "@/components/StorageSummary";
 import SortBar from "@/components/SortBar";
@@ -119,7 +119,7 @@ export default function GalleryControlsDrawer({
         hitSlop={6}
         testID="open-feedback"
       >
-        <Ionicons name="chatbubble-ellipses-outline" size={18} color={Colors.primaryDark} />
+        <Ionicons name="chatbubble-ellipses-outline" size={18} color={Brand.purple} />
       </Pressable>
 
       <Pressable
@@ -144,7 +144,7 @@ export default function GalleryControlsDrawer({
             <Ionicons
               name={expanded ? "chevron-down" : "chevron-up"}
               size={18}
-              color={Colors.primary}
+              color={Brand.purple}
             />
           </View>
         </View>
@@ -177,8 +177,8 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderTopWidth: 1,
-    borderColor: Colors.border,
-    shadowColor: "#07101F",
+    borderColor: Brand.border,
+    shadowColor: Brand.ink,
     shadowOffset: { width: 0, height: -8 },
     shadowOpacity: 0.28,
     shadowRadius: 18,
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: "#DCE4EE",
+    borderColor: Brand.border,
     shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.16,
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 3.5,
     borderRadius: 999,
-    backgroundColor: Colors.surfaceHighlight,
+    backgroundColor: Brand.border,
     alignSelf: "center",
     marginBottom: 4,
   },
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: "Inter_600SemiBold",
     fontSize: 15,
-    color: Colors.background,
+    color: Brand.ink,
   },
   chevron: {
     position: "absolute",

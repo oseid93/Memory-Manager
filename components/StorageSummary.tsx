@@ -2,7 +2,7 @@ import React from "react";
 import { View, StyleSheet, Text, Pressable, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import Colors from "@/constants/colors";
+import Colors, { Brand } from "@/constants/colors";
 import { formatFileSize, MediaFilter } from "@/lib/media";
 
 interface StorageSummaryProps {
@@ -19,12 +19,10 @@ const filterItems: {
   key: MediaFilter;
   label: string;
   icon: keyof typeof Ionicons.glyphMap;
-  activeColor: string;
-  bgColor: string;
 }[] = [
-  { key: "all", label: "All", icon: "albums", activeColor: Colors.warning, bgColor: "rgba(255, 165, 2, 0.15)" },
-  { key: "photo", label: "Photos", icon: "image", activeColor: Colors.primary, bgColor: "rgba(0, 201, 167, 0.15)" },
-  { key: "video", label: "Videos", icon: "videocam", activeColor: Colors.accent, bgColor: "rgba(255, 107, 107, 0.15)" },
+  { key: "all", label: "All", icon: "albums" },
+  { key: "photo", label: "Photos", icon: "image" },
+  { key: "video", label: "Videos", icon: "videocam" },
 ];
 
 export default function StorageSummary({
@@ -74,13 +72,13 @@ export default function StorageSummary({
                 <View
                   style={[
                     styles.statIcon,
-                    { backgroundColor: isActive ? item.activeColor : item.bgColor },
+                    { backgroundColor: isActive ? Brand.purple : Brand.lavender },
                   ]}
                 >
                   <Ionicons
                     name={item.icon}
                     size={16}
-                    color={isActive ? Colors.white : item.activeColor}
+                    color={isActive ? Colors.white : Brand.purple}
                   />
                 </View>
                 <Text style={[styles.statValue, isActive && styles.statValueActive]}>
@@ -104,7 +102,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#DCE4EE",
+    borderColor: Brand.border,
   },
   mainStat: {
     alignItems: "center",
@@ -113,12 +111,12 @@ const styles = StyleSheet.create({
   totalSize: {
     fontFamily: "Inter_700Bold",
     fontSize: 23,
-    color: Colors.background,
+    color: Brand.purple,
   },
   totalLabel: {
     fontFamily: "Inter_400Regular",
     fontSize: 11,
-    color: "#52637F",
+    color: Brand.mutedInk,
     marginTop: 2,
   },
   statsRow: {
@@ -133,7 +131,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   statActive: {
-    backgroundColor: "rgba(0, 201, 167, 0.1)",
+    backgroundColor: Brand.lavenderSurface,
   },
   statIcon: {
     width: 28,
@@ -145,22 +143,22 @@ const styles = StyleSheet.create({
   statValue: {
     fontFamily: "Inter_700Bold",
     fontSize: 16,
-    color: Colors.background,
+    color: Brand.ink,
   },
   statValueActive: {
-    color: Colors.primary,
+    color: Brand.purple,
   },
   statLabel: {
     fontFamily: "Inter_400Regular",
     fontSize: 11,
-    color: "#52637F",
+    color: Brand.mutedInk,
   },
   statLabelActive: {
-    color: Colors.primary,
+    color: Brand.purple,
   },
   divider: {
     width: 1,
     height: 40,
-    backgroundColor: "#DCE4EE",
+    backgroundColor: Brand.border,
   },
 });

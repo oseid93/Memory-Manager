@@ -11,22 +11,11 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import Colors from "@/constants/colors";
+import Colors, { Brand } from "@/constants/colors";
 import { apiRequest } from "@/lib/query-client";
 import { trackEvent } from "@/lib/analytics";
 
 type FeedbackCategory = "issue" | "feedback";
-
-// Sampled from the App Store screenshots.
-const Brand = {
-  purple: "#4A13D6",
-  ink: "#17083F",
-  mutedInk: "#473C68",
-  lavender: "#F1ECFF",
-  lavenderSurface: "#F7F4FF",
-  border: "#DED4F6",
-  placeholder: "#7D739C",
-};
 
 interface FeedbackModalProps {
   visible: boolean;
