@@ -104,7 +104,7 @@ export default function FeedbackModal({ visible, onClose }: FeedbackModalProps) 
               <View style={styles.header}>
                 <View>
                   <Text style={styles.title}>Share your thoughts</Text>
-                  <Text style={styles.subtitle}>Help us make Delete better.</Text>
+                  <Text style={styles.subtitle}>Help us make Dlt better.</Text>
                 </View>
                 <Pressable
                   onPress={handleClose}

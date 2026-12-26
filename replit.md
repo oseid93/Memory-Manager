@@ -1,4 +1,4 @@
-# Storage Cleaner
+# Dlt (short for "Delete")
 
 A mobile app built with Expo that allows users to browse their device's photo/video library, view storage usage for each item, and delete selected media to free up space.
 

@@ -23,7 +23,7 @@ export function createErrorReport(
   const platform = ["ios", "android", "web"].includes(environment.platform)
     ? environment.platform : "unknown";
   return [
-    "Storage Cleaner diagnostic report (v1)",
+    "Dlt diagnostic report (v1)",
     event === "gallery_load_failed" ? "Event: Media gallery load failed" : "Event: Caught JavaScript interface error",
     `Area: ${area}`,
     `Type: ${type}`,
