@@ -694,7 +694,11 @@ function NativeGalleryScreen() {
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: topInset + 8 }]}>
         <View style={styles.headerLeft}>
-          <Text style={styles.headerTitle}>Your Media</Text>
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+            {assets.length
+              ? `${assets.length.toLocaleString()} loaded ${assets.length === 1 ? "file" : "files"}. ${formatFileSize(totalSize)}`
+              : "Your Media"}
+          </Text>
         </View>
         {!selectMode ? (
           <Pressable
@@ -956,11 +960,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   headerLeft: {
+    flex: 1,
+    marginRight: 12,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
   },
   headerTitle: {
+    flexShrink: 1,
     fontFamily: "Inter_700Bold",
     fontSize: 28,
     color: Colors.text,
