@@ -40,7 +40,7 @@ export function formatFileSize(bytes: number): string {
   const units = ["B", "KB", "MB", "GB"];
   const i = Math.floor(Math.log(bytes) / Math.log(1024));
   const size = bytes / Math.pow(1024, i);
-  return `${size.toFixed(i > 1 ? 1 : 0)} ${units[i]}`;
+  return `${size.toFixed(i >= 3 ? 1 : 0)} ${units[i]}`;
 }
 
 export function formatDuration(seconds: number): string {
