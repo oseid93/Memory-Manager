@@ -235,7 +235,6 @@ const MediaPage = React.memo(function MediaPage({ item, index, width, height, to
   const activeIndex = React.useContext(ActiveIndexContext);
   const isActive = activeIndex === index;
   const isVideo = item.mediaType === "video";
-  const [imageFailed, setImageFailed] = React.useState(false);
   const videoHeight = Math.max(height - bottomBarHeight - topInset, 1);
 
   return (
@@ -246,28 +245,77 @@ const MediaPage = React.memo(function MediaPage({ item, index, width, height, to
         </View>
       ) : (
         <View style={styles.mediaContainer}>
-          {imageFailed ? (
-            <Text style={styles.errorText}>This photo preview couldn’t load.</Text>
-          ) : (
-            <Image
-              source={item.uri}
-              style={styles.fullImage}
-              contentFit="contain"
-              cachePolicy="disk"
-              allowDownscaling
-              enforceEarlyResizing
-              onError={() => setImageFailed(true)}
-            />
-          )}
+          <PhotoPreview uri={item.uri} />
         </View>
       )}
     </View>
   );
 });
 
+function PhotoPreview({ uri }: { uri: string }) {
+  const [loaded, setLoaded] = React.useState(false);
+
+  return (
+    <>
+      <Image
+        source={uri}
+        style={styles.fullImage}
+        contentFit="contain"
+        cachePolicy="disk"
+        allowDownscaling
+        enforceEarlyResizing
+        onLoad={() => setLoaded(true)}
+      />
+      {!loaded && (
+        <View style={styles.photoHint} pointerEvents="box-none">
+          <NotLoadedHint />
+        </View>
+      )}
+    </>
+  );
+}
+
+// iOS can leave a failed iCloud download blank without reporting an error, so
+// this goes by "nothing has appeared yet" rather than waiting for onError.
+function NotLoadedHint() {
+  const [ready, setReady] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    // Avoid flashing the button while an on-device file is loading normally.
+    const timer = setTimeout(() => setReady(true), 1000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!ready) return null;
+
+  return (
+    <View style={styles.hint}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Why hasn't this file loaded?"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((current) => !current)}
+        style={styles.hintButton}
+        testID="not-loaded-hint"
+      >
+        <Ionicons name="information-circle-outline" size={28} color={Colors.primary} />
+      </Pressable>
+      {open && (
+        <View style={styles.hintBubble}>
+          <Text style={styles.hintText} accessibilityLiveRegion="polite">
+            This file has not loaded yet. It may be because it is stored in iCloud. We’d recommend not deleting in case it is a file you want to keep.
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
 function VideoPlayer({ asset, width, height }: { asset: MediaAssetInfo; width: number; height: number }) {
   const [state, setState] = React.useState<GalleryVideoState | "preview">("preview");
   const [attempt, setAttempt] = React.useState(0);
+  const [posterLoaded, setPosterLoaded] = React.useState(false);
   const startPlayback = () => {
     setAttempt((current) => current + 1);
     setState("loading");
@@ -297,6 +345,7 @@ function VideoPlayer({ asset, width, height }: { asset: MediaAssetInfo; width: n
             enforceEarlyResizing
             autoplay={false}
             accessible={false}
+            onLoad={() => setPosterLoaded(true)}
           />
           <View style={[styles.videoOverlay, state !== "preview" && styles.videoOverlayDimmed]}>
             {state === "preview" ? (
@@ -327,6 +376,11 @@ function VideoPlayer({ asset, width, height }: { asset: MediaAssetInfo; width: n
               </>
             )}
           </View>
+          {state === "preview" && !posterLoaded && (
+            <View style={styles.videoHint} pointerEvents="box-none">
+              <NotLoadedHint />
+            </View>
+          )}
         </>
       )}
     </View>
@@ -405,10 +459,42 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   retryLabel: { color: Colors.text, fontFamily: "Inter_600SemiBold" },
-  errorText: {
+  photoHint: {
+    ...StyleSheet.absoluteFill,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  // Starts below the centred play button.
+  videoHint: {
+    position: "absolute",
+    top: "50%",
+    left: 0,
+    right: 0,
+    marginTop: 48,
+    alignItems: "center",
+  },
+  hint: { alignItems: "center", gap: 8, paddingHorizontal: 32 },
+  hintButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: Colors.surfaceLight,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  hintBubble: {
+    maxWidth: 300,
+    padding: 14,
+    borderRadius: 14,
+    backgroundColor: Colors.surfaceLight,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  hintText: {
     fontFamily: "Inter_500Medium",
     fontSize: 14,
-    color: Colors.textSecondary,
+    lineHeight: 20,
+    color: Colors.text,
     textAlign: "center",
   },
   bottomBar: {
