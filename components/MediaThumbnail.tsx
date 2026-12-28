@@ -35,19 +35,22 @@ function MediaThumbnail({
     onPress(asset);
   }, [asset, selectMode, onPress]);
 
+  // Stays attached in select mode: removing it mid-press makes React Native
+  // treat the finger lifting as a tap, which deselects the item.
   const handleLongPress = useCallback(() => {
+    if (selectMode) return;
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
     onLongPress(asset);
-  }, [asset, onLongPress]);
+  }, [asset, selectMode, onLongPress]);
 
   const isVideo = asset.mediaType === "video";
 
   return (
     <Pressable
       onPress={handlePress}
-      onLongPress={selectMode ? undefined : handleLongPress}
+      onLongPress={handleLongPress}
       style={({ pressed }) => [
         styles.container,
         { width: size, height: size },
