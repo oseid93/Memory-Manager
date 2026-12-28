@@ -334,6 +334,9 @@ function NativeGalleryScreen() {
           } else {
             next.add(asset.id);
           }
+          if (next.size === 0) {
+            setSelectMode(false);
+          }
           return next;
         });
       } else {
@@ -357,6 +360,7 @@ function NativeGalleryScreen() {
 
     if (allSelected) {
       setSelectedIds(new Set());
+      setSelectMode(false);
     } else {
       setSelectedIds(new Set(allIds));
     }
