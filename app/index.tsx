@@ -696,7 +696,7 @@ function NativeGalleryScreen() {
         <View style={styles.headerLeft}>
           <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {assets.length
-              ? `${assets.length.toLocaleString()} loaded ${assets.length === 1 ? "file" : "files"}. ${formatFileSize(totalSize)}`
+              ? `${assets.length.toLocaleString()} loaded ${assets.length === 1 ? "file" : "files"}: ${formatFileSize(totalSize)}`
               : "Your Media"}
           </Text>
         </View>
