@@ -146,15 +146,15 @@ function RecentlyDeletedModal({
 
   const count = notice?.count ?? 0;
   const itemLabel = count === 1 ? "1 item" : `${count} items`;
-  const title = `${itemLabel} moved to Recently Deleted`;
+  const title = `${itemLabel} deleted.`;
   const body =
     Platform.OS === "android"
-      ? "One quick last step: your phone holds onto this space until you empty Trash in Photos."
-      : "One quick last step: iPhone holds onto this space until you empty Recently Deleted in Photos.";
+      ? "Your phone holds on to deleted files until you also empty your trash folder."
+      : "Your iPhone holds on to deleted files until you also empty your recently deleted folder.";
   const pathHint =
     Platform.OS === "android"
-      ? "Find it under Photos → Trash"
-      : "Find it under Photos → Utilities → Recently Deleted";
+      ? "Photos → Trash"
+      : "Photos → Utilities → Recently Deleted";
 
   return (
     <Modal
@@ -221,7 +221,7 @@ function RecentlyDeletedModal({
               accessibilityLabel="Open Photos app"
               testID="open-photos-from-banner"
             >
-              <Text style={styles.primaryButtonText}>Open Photos</Text>
+              <Text style={styles.primaryButtonText}>Open Photos app</Text>
               <Ionicons name="open-outline" size={17} color={Colors.white} />
             </Pressable>
 
